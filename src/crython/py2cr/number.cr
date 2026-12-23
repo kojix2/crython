@@ -23,14 +23,7 @@ module Crython::Py2Cr
         next parse_integer(String.new(pyobject), type, 10)
       end
 
-      # Hex keeps the integer's value without invoking __str__ or Python's decimal digit limit.
-      text = checked_number(pyobject, type, "Integer") { LibPython.number_to_base(pyobject.raw, 16) }
-      begin
-        chars = checked_number(pyobject, type, "Integer") { LibPython.unicode_as_utf8(text) }
-        parse_integer(String.new(chars), type, 16)
-      ensure
-        LibPython.decref(text)
-      end
+      parse_integer(integer_hex(pyobject, type), type, 16)
     end
   end
 
@@ -54,6 +47,17 @@ module Crython::Py2Cr
       real = checked_number(pyobject, Complex, "Complex") { LibPython.complex_real_as_double(pyobject.raw) }
       imag = checked_number(pyobject, Complex, "Complex") { LibPython.complex_imag_as_double(pyobject.raw) }
       Complex.new(real, imag)
+    end
+  end
+
+  # Hex keeps the integer's value without invoking __str__ or Python's decimal digit limit.
+  private def self.integer_hex(pyobject : PyObject, type) : String
+    text = checked_number(pyobject, type, "Integer") { LibPython.number_to_base(pyobject.raw, 16) }
+    begin
+      chars = checked_number(pyobject, type, "Integer") { LibPython.unicode_as_utf8(text) }
+      String.new(chars)
+    ensure
+      LibPython.decref(text)
     end
   end
 

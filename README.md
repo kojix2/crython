@@ -207,6 +207,20 @@ Bytes.new(py_bytes)              # Crystal Bytes
 Both directions copy the data by length, preserving all byte values, including
 embedded zeros. Use Python `bytes` for this conversion.
 
+#### Arbitrary-precision integers
+
+```cr
+require "crython/big"
+
+Crython.init
+value = Crython.eval("2**200").to_big_i  # Crystal BigInt
+value.to_py                             # Python int
+```
+
+`require "crython/big"` loads Crython and Crystal's `big` library. Use `to_big_i`
+or `BigInt.new(py_int)` for arbitrary-precision conversion. The default `to_cr`
+conversion still returns `Int64` for Python integers in its range.
+
 #### Integer ranges
 
 ```cr
