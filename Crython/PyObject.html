@@ -197,6 +197,11 @@
       
     </li>
   
+  <li class=" " data-id="crython/Range" data-name="range(b, e)">
+      <a href="../Range.html">Range</a>
+      
+    </li>
+  
   <li class=" " data-id="crython/String" data-name="string">
       <a href="../String.html">String</a>
       
@@ -308,21 +313,28 @@
   </h2>
   
     
-      <a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L90" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L90" target="_blank">
         crython/py2cr/basic.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/collections.cr#L138" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/collections.cr#L138" target="_blank">
         crython/py2cr/collections.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L5" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/range.cr#L1" target="_blank">
+        crython/py2cr/range.cr
+      </a>
+    
+    <br/>
+  
+    
+      <a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L5" target="_blank">
         crython/pyobject.cr
       </a>
     
@@ -658,6 +670,13 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#to_range%3ARange%28Int64%2CInt64%29-instance-method" class="signature"><strong>#to_range</strong> : Range(Int64, Int64)</a>
+        
+          <div class="summary"><p>Convert a Python range with step 1 to a Crystal range with Int64 endpoints.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#to_s%28io%3AIO%29%3ANil-instance-method" class="signature"><strong>#to_s</strong>(io : IO) : Nil</a>
         
           <div class="summary"><p>Appends a short String representation of this object which includes its class name and its object address.</p></div>
@@ -793,7 +812,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L28" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -814,7 +833,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L15" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L15" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -852,7 +871,7 @@ than Python attribute syntax.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L44" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L44" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -880,7 +899,7 @@ than Python attribute syntax.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -908,7 +927,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -924,7 +943,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -940,7 +959,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -956,7 +975,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -972,7 +991,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -988,7 +1007,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1004,7 +1023,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1020,7 +1039,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1036,7 +1055,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1052,7 +1071,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1068,7 +1087,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1084,7 +1103,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1100,7 +1119,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1116,7 +1135,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1132,7 +1151,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1148,7 +1167,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1164,7 +1183,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1180,7 +1199,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1196,7 +1215,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1212,7 +1231,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1237,7 +1256,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1253,7 +1272,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1269,7 +1288,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1285,7 +1304,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1301,7 +1320,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1317,7 +1336,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L180" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L180" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1333,7 +1352,7 @@ way to do it.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L204" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L204" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1356,7 +1375,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L62" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L62" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1372,7 +1391,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L93" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L93" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1388,7 +1407,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L36" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L36" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1409,7 +1428,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L92" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L92" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1425,7 +1444,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L255" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L255" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1446,7 +1465,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L87" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L87" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1467,7 +1486,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L9" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L9" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1488,7 +1507,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/collections.cr#L140" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/collections.cr#L140" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1509,7 +1528,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L129" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L129" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1530,7 +1549,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L267" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L269" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1551,7 +1570,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L134" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L134" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1572,7 +1591,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L207" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L209" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1593,7 +1612,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L124" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L124" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1614,7 +1633,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/collections.cr#L145" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/collections.cr#L145" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1635,7 +1654,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L114" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L114" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1656,7 +1675,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L119" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L119" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1677,7 +1696,7 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L161" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L163" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1693,7 +1712,28 @@ method name, such as class constructors like <code>Counter</code>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L289" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L289" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_range:Range(Int64,Int64)-instance-method">
+      <div class="signature">
+        
+        def <strong>to_range</strong> : <a href="../Range.html">Range</a>(<a href="../Int64.html">Int64</a>, <a href="../Int64.html">Int64</a>)
+
+        <a class="method-permalink" href="#to_range%3ARange%28Int64%2CInt64%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Convert a Python range with step 1 to a Crystal range with Int64 endpoints.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/range.cr#L3" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1725,7 +1765,7 @@ which includes its class name and its object address.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L248" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L248" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1741,7 +1781,7 @@ which includes its class name and its object address.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/pyobject.cr#L241" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/pyobject.cr#L241" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1762,7 +1802,7 @@ which includes its class name and its object address.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/059a21a6696cde106816efe9263230945863a0b4/src/crython/py2cr/basic.cr#L184" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L186" target="_blank">View source</a>]
         
       </div>
     </div>
