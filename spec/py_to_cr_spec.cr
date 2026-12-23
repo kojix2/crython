@@ -1,5 +1,40 @@
 require "./spec_helper"
 
+describe "Python bytes conversion" do
+  it "returns owned writable Bytes through all conversion entry points" do
+    with_crython do
+      py_bytes = Crython.eval("b'\\x41\\x00\\xff'")
+      expected = Bytes[0x41, 0x00, 0xFF]
+      copy = py_bytes.to_bytes
+      copy.should eq(expected)
+      py_bytes.to_cr.should be_a(Bytes)
+      py_bytes.to_cr.should eq(expected)
+      Bytes.new(py_bytes).should eq(expected)
+
+      copy[0] = 0x42_u8
+      py_bytes.call("hex").to_s.should eq("4100ff")
+    end
+  end
+
+  it "converts bytes subclasses and bytes inside typed collections" do
+    with_crython do
+      Crython.exec("class ConversionBytes(bytes):\n    def __bytes__(self): return b'display'")
+      values = Crython.eval("[ConversionBytes(b'\\x00\\xff'), b'']")
+      results = values.to_a(Bytes)
+      results.should eq([Bytes[0x00, 0xFF], Bytes.empty])
+    end
+  end
+
+  it "rejects text and other buffer types" do
+    with_crython do
+      expect_raises(Crython::TypeError, "Expected Python bytes") { "hi".to_py.to_bytes }
+      expect_raises(Crython::TypeError, "Expected Python bytes") { Bytes.new(Crython.eval("bytearray(b'hi')")) }
+      expect_raises(Crython::TypeError, "Expected Python bytes") { Crython.eval("memoryview(b'hi')").to_bytes }
+      Crython.err_occurred?.should be_false
+    end
+  end
+end
+
 describe "Python range conversion" do
   it "converts step-one ranges to Int64 ranges with an exclusive endpoint" do
     with_crython do

@@ -127,6 +127,7 @@ int crython_range_check(PyObject *object) { return PyRange_Check(object); }
 int crython_long_check(PyObject *object) { return PyLong_Check(object); }
 int crython_float_check(PyObject *object) { return PyFloat_Check(object); }
 int crython_unicode_check(PyObject *object) { return PyUnicode_Check(object); }
+int crython_bytes_check(PyObject *object) { return PyBytes_Check(object); }
 int crython_bool_check(PyObject *object) { return PyBool_Check(object); }
 int crython_none_check(PyObject *object) { return object == Py_None; }
 int crython_complex_check(PyObject *object) { return PyComplex_Check(object); }

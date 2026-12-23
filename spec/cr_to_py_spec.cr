@@ -1,5 +1,26 @@
 require "./spec_helper"
 
+describe Bytes do
+  it "copies only the selected bytes into a Python bytes object" do
+    with_crython do
+      data = Bytes[0x41, 0x00, 0xFF, 0x80, 0x42]
+      py_bytes = data[1, 3].to_py
+      data[2] = 0x42_u8
+
+      py_bytes.get_type_name.should eq("<class 'bytes'>")
+      py_bytes.call("hex").to_s.should eq("00ff80")
+    end
+  end
+
+  it "round-trips an empty buffer" do
+    with_crython do
+      py_bytes = Bytes.empty.to_py
+      py_bytes.get_type_name.should eq("<class 'bytes'>")
+      py_bytes.to_bytes.should be_empty
+    end
+  end
+end
+
 describe Range do
   it "converts inclusive and exclusive integer ranges to Python ranges" do
     with_crython do

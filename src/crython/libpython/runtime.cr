@@ -18,6 +18,7 @@ lib Crython::LibCrythonRuntime
   fun long_check = crython_long_check(object : LibPython::PyObject) : Int32
   fun float_check = crython_float_check(object : LibPython::PyObject) : Int32
   fun unicode_check = crython_unicode_check(object : LibPython::PyObject) : Int32
+  fun bytes_check = crython_bytes_check(object : LibPython::PyObject) : Int32
   fun bool_check = crython_bool_check(object : LibPython::PyObject) : Int32
   fun none_check = crython_none_check(object : LibPython::PyObject) : Int32
   fun complex_check = crython_complex_check(object : LibPython::PyObject) : Int32

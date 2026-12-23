@@ -96,6 +96,8 @@ class Crython::PyObject
         to_f64
       elsif LibCrythonRuntime.unicode_check(@raw) != 0
         Crython::Py2Cr.to_string(self)
+      elsif LibCrythonRuntime.bytes_check(@raw) != 0
+        to_bytes
       elsif LibCrythonRuntime.none_check(@raw) != 0
         nil
       elsif LibCrythonRuntime.list_check(@raw) != 0

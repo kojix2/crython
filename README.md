@@ -194,6 +194,19 @@ py_dict = {"a" => 1, "b" => 2}.to_py
 Hash(String, Int32).new(py_dict)     # Hash(String, Int32): {"a" => 1, "b" => 2}
 ```
 
+#### Binary data
+
+```cr
+data = Bytes[0x41, 0x00, 0xFF]
+py_bytes = data.to_py            # Python b'A\x00\xff'
+py_bytes.to_bytes                # Crystal Bytes
+py_bytes.to_cr                   # Crystal Bytes
+Bytes.new(py_bytes)              # Crystal Bytes
+```
+
+Both directions copy the data by length, preserving all byte values, including
+embedded zeros. Use Python `bytes` for this conversion.
+
 #### Integer ranges
 
 ```cr
