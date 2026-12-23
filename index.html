@@ -264,8 +264,7 @@ Crystal meets Python!</p>
   </svg>
 </a>Installation</h2>
 <ul>
-<li>You need CPython 3.12 or later. CPython 3.14 is the primary test target.</li>
-<li>Make sure <code>python3-config --cflags --embed --ldflags</code> works.</li>
+<li>Install CPython 3.12 or later with its development headers and library. CPython 3.14 is the primary test target.</li>
 </ul>
 <p>Add this to your dependencies:</p>
 <pre><code class="language-yaml">dependencies:
@@ -277,58 +276,27 @@ Crystal meets Python!</p>
   </svg>
 </a>Quick Start</h2>
 <p>Use this when integrating Crython into your own Crystal app</p>
-<ol>
-<li>Verify your Python toolchain:</li>
-</ol>
-<pre><code class="language-bash">python3-config --cflags --embed --ldflags</code></pre>
-<ol start="2">
-<li>Create your minimal app:</li>
-</ol>
+<p>Create <code>src/main.cr</code>.</p>
 <pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;crython&quot;</span>
 
 <span class="t">Crython</span>.init
 <span class="t">Crython</span>.exec(<span class="s">&quot;x = 40 + 2&quot;</span>)
 puts <span class="t">Crython</span>.eval(<span class="s">&quot;x&quot;</span>).to_cr  <span class="c"># 42</span></code></pre>
-<ol start="3">
-<li>Install dependencies and build:</li>
-</ol>
+<p>Install dependencies, build, and run the app.</p>
 <pre><code class="language-bash">shards install
-PYTHON_CFLAGS=&quot;$(python3-config --cflags | sed -E 's/(^|[[:space:]])-arch[[:space:]]+(arm64|x86_64)/\1/g')&quot;
-crystal build src/main.cr -o app \
-  --link-flags &quot;$PYTHON_CFLAGS $(python3-config --embed --ldflags) -lm&quot;</code></pre>
-<ol start="4">
-<li>Run your app (set runtime library path if needed):</li>
-</ol>
-<pre><code class="language-bash">export LD_LIBRARY_PATH=$(python3 -c &quot;import sysconfig; print(sysconfig.get_config_var('LIBDIR'))&quot;):$LD_LIBRARY_PATH
+crystal build src/main.cr -o app
 ./app</code></pre>
-<h2><a id="environment-setup" class="anchor" href="#environment-setup">
+<h2><a id="selecting-python" class="anchor" href="#selecting-python">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
-</a>Environment Setup</h2>
-<p>Crython can be run either directly with Crystal commands or via <code>make</code>.</p>
-<p>The <code>make</code> commands below are for this Crython repository itself (development, examples, tests), not for your downstream app.</p>
-<ul>
-<li><code>make test</code> / <code>make run ...</code> are convenience shortcuts.</li>
-<li>They automatically apply Python linker flags and runtime library paths.</li>
-<li>Run <code>make doctor</code> to print detected Python and linker settings when troubleshooting build/runtime issues.</li>
-</ul>
-<p>When running binaries directly (without <code>make</code>), set <code>LD_LIBRARY_PATH</code> manually:</p>
-<pre><code class="language-bash">export LD_LIBRARY_PATH=$(python3 -c \
-&quot;import sysconfig; print(sysconfig.get_config_var('LIBDIR'))&quot;):$LD_LIBRARY_PATH</code></pre>
-<p>This command adds the Python library directory to <code>LD_LIBRARY_PATH</code>.</p>
-<h3><a id="useful-environment-variables" class="anchor" href="#useful-environment-variables">
-  <svg class="octicon-link" aria-hidden="true">
-    <use href="#octicon-link"/>
-  </svg>
-</a>Useful Environment Variables</h3>
-<ul>
-<li><code>CRYTHON_DEBUG=1</code>: Enables Crython debug logs.</li>
-<li><code>LD_LIBRARY_PATH=...</code>: Python shared library search path (mainly needed for direct execution).</li>
-<li><code>LDFLAGS=...</code>: Override link flags when your Python environment is non-standard.</li>
-</ul>
-<p>To use Crython in your Crystal project, add this line:</p>
-<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;crython&quot;</span></code></pre>
+</a>Selecting Python</h2>
+<p>Crython checks <code>PATH</code> for <code>python</code> at build time and falls back to <code>python3</code> if needed. The selected Python supplies the headers and library for the build. <code>Crython.init</code> defaults to the same executable to find the standard library and installed packages.</p>
+<p>Activate a virtual environment before building to select it through <code>PATH</code>, or set <code>CRYTHON_PYTHON</code> to an executable for a specific build.</p>
+<pre><code class="language-bash">CRYTHON_PYTHON=/path/to/venv/bin/python crystal build src/main.cr -o app</code></pre>
+<p>Use <code>Crython.build_python</code> to inspect the chosen executable, version, and library without initializing Python.</p>
+<pre><code class="language-crystal">pp <span class="t">Crython</span>.build_python</code></pre>
+<p>In the Crython repository, <code>make doctor</code> shows the build selection and the initialized runtime. Pass the same <code>CRYTHON_PYTHON</code> setting to <code>make doctor</code> to inspect an explicit selection. <code>CRYTHON_DEBUG=1</code> also logs the runtime executable and linked library at initialization.</p>
 <p>For complex numbers, also add:</p>
 <pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;complex&quot;</span></code></pre>
 <h2><a id="basic-usage" class="anchor" href="#basic-usage">
@@ -343,7 +311,8 @@ crystal build src/main.cr -o app \
 </a>Runtime Lifecycle</h3>
 <ul>
 <li>Crython initializes one embedded Python runtime per process and reuses it until process exit.</li>
-<li>Call <code>Crython.init</code> once before using the library. Pass <code>python_executable: &quot;/path/to/python&quot;</code> only when you need to select a specific environment.</li>
+<li>Call <code>Crython.init</code> once before using the library. To select a different environment at runtime, pass <code>python_executable: &quot;/path/to/python&quot;</code> for a Python compatible with the linked CPython library.</li>
+<li>Run <code>Crython.init</code> and Python operations on the same OS thread. In Crystal apps that use execution contexts, <code>Fiber::ExecutionContext::Isolated</code> keeps the fiber on one thread across waits.</li>
 <li>Python globals, imported modules, and definitions persist across calls. Crython does not support interpreter finalization or reinitialization.</li>
 </ul>
 <p><code>session</code> was deliberately removed. CPython exposes finalization APIs, but an embedding library cannot safely promise that <code>Py_Finalize*</code> followed by reinitialization will reset every extension module, Python-owned resource, or live <code>PyObject</code> wrapper. A per-block <code>session</code> would therefore either falsely imply that it resets Python or leave state alive across its boundary. Crython instead exposes the honest lifecycle: initialize once, reuse one interpreter for the process, and treat Python globals as process-lifetime state.</p>
@@ -518,9 +487,8 @@ puts answer.to_cr  <span class="c"># 42</span></code></pre>
   </svg>
 </a>Testing</h2>
 <p>You can run tests either directly or via <code>make</code>.</p>
-<p>Direct execution (explicit link flags):</p>
-<pre><code class="language-bash">PYTHON_CFLAGS=&quot;$(python3-config --cflags | sed -E 's/(^|[[:space:]])-arch[[:space:]]+(arm64|x86_64)/\1/g')&quot;
-crystal spec --link-flags &quot;$PYTHON_CFLAGS $(python3-config --embed --ldflags) -lm&quot;</code></pre>
+<p>Run the specs with Crystal directly.</p>
+<pre><code class="language-bash">crystal spec</code></pre>
 <p>Or use <code>make</code> as a shortcut:</p>
 <pre><code class="language-bash">make test</code></pre>
 <p>Or with uv:</p>
@@ -528,7 +496,6 @@ crystal spec --link-flags &quot;$PYTHON_CFLAGS $(python3-config --embed --ldflag
 <p>Enable Crython debug logs on demand:</p>
 <pre><code class="language-bash">make test CRYTHON_DEBUG=1</code></pre>
 <pre><code class="language-bash">uv run make test CRYTHON_DEBUG=1</code></pre>
-<p>Direct <code>crystal spec</code> works as long as you pass proper Python link flags.</p>
 <h2><a id="examples" class="anchor" href="#examples">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -580,32 +547,23 @@ plt.show</code></pre>
 <li>Symbol conversion: Crystal cannot create Symbols at runtime, so Python strings cannot be converted to Crystal Symbols.</li>
 <li>Union types: Converting Python collections with mixed types to Crystal collections with union types is not fully supported.</li>
 </ul>
-<h2><a id="building-examples-with-custom-python-library" class="anchor" href="#building-examples-with-custom-python-library">
-  <svg class="octicon-link" aria-hidden="true">
-    <use href="#octicon-link"/>
-  </svg>
-</a>Building Examples with Custom Python Library</h2>
-<p><code>python3-config</code> usually provides the correct flags for linking. If it doesn't, you can manually set <code>LDFLAGS</code> to your environment's library path. For example, if using micromamba:</p>
-<pre><code class="language-bash">LDFLAGS=&quot;-L/Users/&lt;your-username&gt;/micromamba/envs/crython/lib -lpython3.14&quot; make examples</code></pre>
-<p>Replace <code>&lt;your-username&gt;</code> with your actual username and adjust the path as necessary.</p>
 <h2><a id="troubleshooting" class="anchor" href="#troubleshooting">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
 </a>Troubleshooting</h2>
-<h3><a id="library-not-found" class="anchor" href="#library-not-found">
+<h3><a id="python-development-files-are-missing" class="anchor" href="#python-development-files-are-missing">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
-</a>Library Not Found</h3>
-<p>If you get an error like <code>error while loading shared libraries: libpython3.x.so.1.0: cannot open shared object file: No such file or directory</code>, make sure you've set the <code>LD_LIBRARY_PATH</code> correctly:</p>
-<pre><code class="language-bash">export LD_LIBRARY_PATH=$(python3 -c &quot;import sysconfig; print(sysconfig.get_config_var('LIBDIR'))&quot;):$LD_LIBRARY_PATH</code></pre>
-<h3><a id="linking-errors" class="anchor" href="#linking-errors">
+</a>Python development files are missing</h3>
+<p>The build error reports the selected Python and the paths searched for its development files. Install the headers and library for that Python, or select a different installation with <code>CRYTHON_PYTHON</code>.</p>
+<h3><a id="running-a-binary-on-another-machine" class="anchor" href="#running-a-binary-on-another-machine">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
-</a>Linking Errors</h3>
-<p>If you encounter linking errors during compilation, check that <code>python3-config --cflags --embed --ldflags</code> returns the correct flags for your Python installation.</p>
+</a>Running a binary on another machine</h3>
+<p>The executable uses the CPython library and environment selected at build time. Rebuild it in the destination environment, or deploy a compatible Python library and environment with the executable and configure the target loader and <code>Crython.init</code> for those paths.</p>
 <h2><a id="contributing" class="anchor" href="#contributing">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
