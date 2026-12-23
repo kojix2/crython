@@ -312,7 +312,9 @@ crystal build src/main.cr -o app
 <ul>
 <li>Crython initializes one embedded Python runtime per process and reuses it until process exit.</li>
 <li>Call <code>Crython.init</code> once before using the library. To select a different environment at runtime, pass <code>python_executable: &quot;/path/to/python&quot;</code> for a Python compatible with the linked CPython library.</li>
-<li>Run <code>Crython.init</code> and Python operations on the same OS thread. In Crystal apps that use execution contexts, <code>Fiber::ExecutionContext::Isolated</code> keeps the fiber on one thread across waits.</li>
+<li>Crython initializes Python and runs Python operations on a dedicated OS thread. Call <code>Crython.init</code>, <code>Crython.eval</code>, or <code>PyObject</code> methods from any Crystal thread or fiber. Calls are synchronous and Python operations are serialized on the worker.</li>
+<li>For low-level <code>LibPython</code> calls, keep Python pointer access and related operations inside one <code>Crython.with_gil</code> block. Keep waits for other Python requests outside the block so the worker can handle them.</li>
+<li>Python libraries with their own process-main-thread requirement, such as GUI backends that require it, need a different integration; Crython's Python thread is dedicated to the embedded runtime.</li>
 <li>Python globals, imported modules, and definitions persist across calls. Crython does not support interpreter finalization or reinitialization.</li>
 </ul>
 <p><code>session</code> was deliberately removed. CPython exposes finalization APIs, but an embedding library cannot safely promise that <code>Py_Finalize*</code> followed by reinitialization will reset every extension module, Python-owned resource, or live <code>PyObject</code> wrapper. A per-block <code>session</code> would therefore either falsely imply that it resets Python or leave state alive across its boundary. Crython instead exposes the honest lifecycle: initialize once, reuse one interpreter for the process, and treat Python globals as process-lifetime state.</p>
