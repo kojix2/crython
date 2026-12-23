@@ -61,9 +61,7 @@ struct UInt8
   end
 
   def self.new(pyobject : Crython::PyObject) : UInt8
-    Crython.with_gil do
-      Crython::LibPython.long_as_unsigned_long(pyobject).to_u8
-    end
+    Crython::Py2Cr.to_unsigned_integer(pyobject, UInt8)
   end
 end
 
@@ -76,9 +74,7 @@ struct Int8
   end
 
   def self.new(pyobject : Crython::PyObject) : Int8
-    Crython.with_gil do
-      Crython::LibPython.long_as_long(pyobject).to_i8
-    end
+    Crython::Py2Cr.to_signed_integer(pyobject, Int8)
   end
 end
 
@@ -91,9 +87,7 @@ struct UInt16
   end
 
   def self.new(pyobject : Crython::PyObject) : UInt16
-    Crython.with_gil do
-      Crython::LibPython.long_as_unsigned_long(pyobject).to_u16
-    end
+    Crython::Py2Cr.to_unsigned_integer(pyobject, UInt16)
   end
 end
 
@@ -106,9 +100,7 @@ struct Int16
   end
 
   def self.new(pyobject : Crython::PyObject) : Int16
-    Crython.with_gil do
-      Crython::LibPython.long_as_long(pyobject).to_i16
-    end
+    Crython::Py2Cr.to_signed_integer(pyobject, Int16)
   end
 end
 
@@ -121,9 +113,7 @@ struct UInt32
   end
 
   def self.new(pyobject : Crython::PyObject) : UInt32
-    Crython.with_gil do
-      Crython::LibPython.long_as_unsigned_long(pyobject).to_u32
-    end
+    Crython::Py2Cr.to_unsigned_integer(pyobject, UInt32)
   end
 end
 
@@ -136,9 +126,7 @@ struct Int32
   end
 
   def self.new(pyobject : Crython::PyObject) : Int32
-    Crython.with_gil do
-      Crython::LibPython.long_as_long(pyobject).to_i32
-    end
+    Crython::Py2Cr.to_signed_integer(pyobject, Int32)
   end
 end
 
@@ -151,9 +139,7 @@ struct UInt64
   end
 
   def self.new(pyobject : Crython::PyObject) : UInt64
-    Crython.with_gil do
-      Crython::LibPython.long_as_unsigned_long_long(pyobject).to_u64
-    end
+    Crython::Py2Cr.to_unsigned_integer(pyobject, UInt64)
   end
 end
 
@@ -166,9 +152,7 @@ struct Int64
   end
 
   def self.new(pyobject : Crython::PyObject) : Int64
-    Crython.with_gil do
-      Crython::LibPython.long_as_long_long(pyobject).to_i64
-    end
+    Crython::Py2Cr.to_signed_integer(pyobject, Int64)
   end
 end
 
@@ -187,16 +171,7 @@ struct UInt128
   end
 
   def self.new(pyobject : Crython::PyObject) : UInt128
-    Crython.with_gil do
-      py_str = Crython::LibPython.object_str(pyobject)
-      begin
-        cstr = Crython::LibPython.unicode_as_utf8(py_str)
-        str_repr = String.new(cstr)
-        str_repr.to_u128
-      ensure
-        Crython::LibPython.decref(py_str)
-      end
-    end
+    Crython::Py2Cr.to_wide_integer(pyobject, UInt128)
   end
 end
 
@@ -215,16 +190,7 @@ struct Int128
   end
 
   def self.new(pyobject : Crython::PyObject) : Int128
-    Crython.with_gil do
-      py_str = Crython::LibPython.object_str(pyobject)
-      begin
-        cstr = Crython::LibPython.unicode_as_utf8(py_str)
-        str_repr = String.new(cstr)
-        str_repr.to_i128
-      ensure
-        Crython::LibPython.decref(py_str)
-      end
-    end
+    Crython::Py2Cr.to_wide_integer(pyobject, Int128)
   end
 end
 
@@ -237,9 +203,7 @@ struct Float32
   end
 
   def self.new(pyobject : Crython::PyObject) : Float32
-    Crython.with_gil do
-      Crython::LibPython.float_as_double(pyobject).to_f32
-    end
+    Crython::Py2Cr.to_float(pyobject, Float32)
   end
 end
 
@@ -252,8 +216,6 @@ struct Float64
   end
 
   def self.new(pyobject : Crython::PyObject) : Float64
-    Crython.with_gil do
-      Crython::LibPython.float_as_double(pyobject)
-    end
+    Crython::Py2Cr.to_float(pyobject, Float64)
   end
 end

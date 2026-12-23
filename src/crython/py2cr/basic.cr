@@ -3,56 +3,17 @@ module Crython
   module Py2Cr
     # Convert a Python object to a Crystal Int32
     def self.to_int32(pyobject : PyObject) : Int32
-      Crython.with_gil do
-        unless LibCrythonRuntime.long_check(pyobject.raw) != 0
-          raise TypeError.new(pyobject.get_type_name, "Int32", "Expected Python int")
-        end
-
-        value = LibPython.long_as_long(pyobject.raw)
-        if LibPython.err_occurred
-          error_info = Crython.extract_python_error
-          LibPython.err_clear
-          raise ValueError.new("Integer overflow: #{error_info}")
-        end
-
-        value.to_i32
-      end
+      to_signed_integer(pyobject, Int32, strict: true)
     end
 
     # Convert a Python object to a Crystal Int64
     def self.to_int64(pyobject : PyObject) : Int64
-      Crython.with_gil do
-        unless LibCrythonRuntime.long_check(pyobject.raw) != 0
-          raise TypeError.new(pyobject.get_type_name, "Int64", "Expected Python int")
-        end
-
-        value = LibPython.long_as_long_long(pyobject.raw)
-        if LibPython.err_occurred
-          error_info = Crython.extract_python_error
-          LibPython.err_clear
-          raise ValueError.new("Integer overflow: #{error_info}")
-        end
-
-        value
-      end
+      to_signed_integer(pyobject, Int64, strict: true)
     end
 
     # Convert a Python object to a Crystal Float64
     def self.to_float64(pyobject : PyObject) : Float64
-      Crython.with_gil do
-        unless LibCrythonRuntime.float_check(pyobject.raw) != 0
-          raise TypeError.new(pyobject.get_type_name, "Float64", "Expected Python float")
-        end
-
-        value = LibPython.float_as_double(pyobject.raw)
-        if LibPython.err_occurred
-          error_info = Crython.extract_python_error
-          LibPython.err_clear
-          raise ValueError.new("Float conversion error: #{error_info}")
-        end
-
-        value
-      end
+      to_float(pyobject, Float64, strict: true)
     end
 
     # Convert a Python object to a Crystal String
@@ -267,10 +228,6 @@ class Crython::PyObject
 
   # Convert Python complex to Crystal Complex
   def to_complex : Complex
-    Crython.with_gil do
-      real = LibPython.complex_real_as_double(@raw)
-      imag = LibPython.complex_imag_as_double(@raw)
-      Complex.new(real, imag)
-    end
+    Crython::Py2Cr.to_complex(self)
   end
 end
