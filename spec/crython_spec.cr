@@ -6,13 +6,6 @@ private class FailingToPy
   end
 end
 
-private def release_weakref_target : Nil
-  object = Crython.eval("__crython_release_target")
-  object.to_unsafe
-  nil
-  Crython.exec("del __crython_release_target")
-end
-
 describe Crython do
   it "has a version" do
     Crython::VERSION.should be_a(String)
@@ -201,9 +194,26 @@ describe Crython do
   it "releases deferred Python references at the next Python boundary" do
     with_crython do
       Crython.exec("import weakref; __crython_release_target = type('CrythonReleaseTarget', (), {})(); __crython_release_ref = weakref.ref(__crython_release_target)")
-      Crython.eval("__crython_release_ref() is None").to_b.should be_false
-      release_weakref_target
-      GC.collect
+      main = Crython.import("__main__")
+
+      # Enqueue an owned reference explicitly to control when it is released.
+      node = Crython.with_gil do
+        target = Crython::LibPython.object_get_attr_string(main.to_unsafe, "__crython_release_target".to_unsafe)
+        target.null?.should be_false
+        release_node = Crython::LibCrythonRuntime.release_node_new(target)
+        if release_node.null?
+          Crython::LibPython.decref(target)
+          fail "could not allocate a Python reference release node"
+        end
+        release_node
+      end
+
+      begin
+        Crython.exec("del __crython_release_target")
+        Crython.eval("__crython_release_ref() is None").to_b.should be_false
+      ensure
+        Crython::LibCrythonRuntime.release_node_enqueue(node)
+      end
       Crython.eval("__crython_release_ref() is None").to_b.should be_true
     end
   end
