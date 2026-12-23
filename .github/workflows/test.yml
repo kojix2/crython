@@ -63,7 +63,9 @@ jobs:
       - name: Build executables
         run: |
           make examples
-      - name: Run excutables
+      - name: Run executables
+        env:
+          MPLBACKEND: Agg
         run: |
           find ./bin -type f ! -name "*.dwarf" | xargs chmod +x
           find ./bin -type f ! -name "*.dwarf" | xargs -L1

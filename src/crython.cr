@@ -6,8 +6,8 @@ require "./crython/py2cr/*"
 
 module Crython
   def self.import(name : String) : PyObject
-    debug_log("import:start name=#{name} active=#{initialized?}")
     mod = Crython.with_gil do
+      debug_log("import:start name=#{name} active=#{initialized?}")
       mod_ptr = LibPython.import(name)
       e = LibPython.err_occurred
       if mod_ptr.null? || !e.null?
@@ -23,8 +23,8 @@ module Crython
   end
 
   def self.import?(name : String) : PyObject?
-    debug_log("import?:start name=#{name} active=#{initialized?}")
     mod = Crython.with_gil do
+      debug_log("import?:start name=#{name} active=#{initialized?}")
       mod_ptr = LibPython.import(name)
       e = LibPython.err_occurred
       if mod_ptr.null? || !e.null?

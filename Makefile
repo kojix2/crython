@@ -9,7 +9,7 @@ CRYTHON_DEBUG ?= 0 ## Set 1 to enable Crython debug logs
 PYTHON ?= $(if $(VIRTUAL_ENV),$(VIRTUAL_ENV)/bin/python,python3) ## Python executable path
 PYTHON := $(strip $(PYTHON))
 
-OS := $(LC_CTYPE=C $(shell uname -s | tr '[:upper:]' '[:lower:]'))
+OS := $(shell uname -s)
 
 O := bin
 FLAGS := $(if $(release),--release) \
@@ -29,7 +29,7 @@ EXAMPLES_TARGETS := $(patsubst examples/%.cr, $(O)/%, $(EXAMPLES_SOURCES))
 PYTHON_CONFIG ?= $(PYTHON)-config
 PYTHON_CFLAGS := $(shell $(PYTHON_CONFIG) --cflags)
 PYTHON_LDFLAGS := $(shell $(PYTHON_CONFIG) --embed --ldflags)
-ifeq ($(OS),darwin)
+ifeq ($(OS),Darwin)
 PYTHON_CFLAGS := $(filter-out -arch arm64 x86_64,$(PYTHON_CFLAGS))
 PYTHON_LDFLAGS := $(filter-out -arch arm64 x86_64,$(PYTHON_LDFLAGS))
 endif

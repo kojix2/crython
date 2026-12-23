@@ -105,8 +105,8 @@ module Crython
 
   # Execute Python statements in the shared __main__ namespace.
   def self.exec(code : String) : Nil
-    debug_log("exec:start bytes=#{code.bytesize} preview=#{eval_preview(code)}")
     with_gil do
+      debug_log("exec:start bytes=#{code.bytesize} preview=#{eval_preview(code)}")
       result = execute_code(code, PY_FILE_INPUT, "<crython-exec>", "executing Python code")
       LibPython.decref(result)
     end
@@ -115,8 +115,8 @@ module Crython
 
   # Evaluate a Python expression in the shared __main__ namespace.
   def self.eval(code : String) : PyObject
-    debug_log("eval:start bytes=#{code.bytesize} preview=#{eval_preview(code)}")
     result = with_gil do
+      debug_log("eval:start bytes=#{code.bytesize} preview=#{eval_preview(code)}")
       execute_code(code, PY_EVAL_INPUT, "<crython-eval>", "evaluating Python expression", " (Use Crython.exec for statements)")
     end
     debug_log("eval:done")

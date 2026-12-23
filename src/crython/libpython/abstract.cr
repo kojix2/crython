@@ -12,8 +12,8 @@ module Crython
     fun object_set_attr = PyObject_SetAttr(o : PyObject, attr_name : PyObject, val : PyObject) : Int
     fun object_set_attr_string = PyObject_SetAttrString(o : PyObject, attr_name : Char*, val : PyObject) : Int
     fun object_generic_set_attr = PyObject_GenericSetAttr(o : PyObject, name : PyObject, value : PyObject) : Int
-    fun object_del_attr = PyObject_DelAttr(o : PyObject, attr_name : PyObject) : Int
-    fun object_del_attr_string = PyObject_DelAttrString(o : PyObject, attr_name : Char*) : Int
+    fun object_del_attr = crython_object_del_attr(o : PyObject, attr_name : PyObject) : Int
+    fun object_del_attr_string = crython_object_del_attr_string(o : PyObject, attr_name : Char*) : Int
 
     # Attribute
     fun object_get_item = PyObject_GetItem(o : PyObject, key : PyObject) : PyObject

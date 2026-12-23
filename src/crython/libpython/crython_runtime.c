@@ -44,6 +44,15 @@ int crython_initialize(const char *program_name, char **error_message) {
 
 void crython_free_string(char *value) { free(value); }
 
+/* These APIs are macros in CPython 3.12. */
+int crython_object_del_attr(PyObject *object, PyObject *name) {
+    return PyObject_DelAttr(object, name);
+}
+
+int crython_object_del_attr_string(PyObject *object, const char *name) {
+    return PyObject_DelAttrString(object, name);
+}
+
 CrythonReleaseNode *crython_release_node_new(PyObject *object) {
     CrythonReleaseNode *node = malloc(sizeof(*node));
     if (node == NULL) return NULL;

@@ -189,16 +189,11 @@ describe Crython do
   end
   it "rejects Python work from a non-owner OS thread" do
     with_crython do
-      result = Channel(Bool).new
       thread = Thread.new do
-        result.send begin
+        expect_raises(Crython::InitializationError) do
           Crython.eval("40 + 2")
-          false
-        rescue Crython::InitializationError
-          true
         end
       end
-      result.receive.should be_true
       thread.join
     end
   end
