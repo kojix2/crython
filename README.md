@@ -74,6 +74,7 @@ require "complex"
 
 - Crython initializes one embedded Python runtime per process and reuses it until process exit.
 - Call `Crython.init` once before using the library. To select a different environment at runtime, pass `python_executable: "/path/to/python"` for a Python compatible with the linked CPython library.
+- Run `Crython.init` and Python operations on the same OS thread. In Crystal apps that use execution contexts, `Fiber::ExecutionContext::Isolated` keeps the fiber on one thread across waits.
 - Python globals, imported modules, and definitions persist across calls. Crython does not support interpreter finalization or reinitialization.
 
 `session` was deliberately removed. CPython exposes finalization APIs, but an embedding library cannot safely promise that `Py_Finalize*` followed by reinitialization will reset every extension module, Python-owned resource, or live `PyObject` wrapper. A per-block `session` would therefore either falsely imply that it resets Python or leave state alive across its boundary. Crython instead exposes the honest lifecycle: initialize once, reuse one interpreter for the process, and treat Python globals as process-lifetime state.

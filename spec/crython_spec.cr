@@ -193,7 +193,16 @@ describe Crython do
 
   it "releases deferred Python references at the next Python boundary" do
     with_crython do
-      Crython.exec("import weakref; __crython_release_target = type('CrythonReleaseTarget', (), {})(); __crython_release_ref = weakref.ref(__crython_release_target)")
+      Crython.exec(<<-PYTHON
+        import weakref
+        __crython_released = False
+        def __crython_on_release(ref):
+            global __crython_released
+            __crython_released = True
+        __crython_release_target = type('CrythonReleaseTarget', (), {})()
+        __crython_release_ref = weakref.ref(__crython_release_target, __crython_on_release)
+        PYTHON
+      )
       main = Crython.import("__main__")
 
       # Enqueue an owned reference explicitly to control when it is released.
@@ -210,11 +219,11 @@ describe Crython do
 
       begin
         Crython.exec("del __crython_release_target")
-        Crython.eval("__crython_release_ref() is None").to_b.should be_false
+        Crython.eval("__crython_released").to_b.should be_false
       ensure
         Crython::LibCrythonRuntime.release_node_enqueue(node)
       end
-      Crython.eval("__crython_release_ref() is None").to_b.should be_true
+      Crython.eval("__crython_released").to_b.should be_true
     end
   end
 
