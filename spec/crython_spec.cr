@@ -193,37 +193,31 @@ describe Crython do
 
   it "releases deferred Python references at the next Python boundary" do
     with_crython do
-      Crython.exec(<<-PYTHON
-        import weakref
-        __crython_released = False
-        def __crython_on_release(ref):
-            global __crython_released
-            __crython_released = True
-        __crython_release_target = type('CrythonReleaseTarget', (), {})()
-        __crython_release_ref = weakref.ref(__crython_release_target, __crython_on_release)
-        PYTHON
-      )
-      main = Crython.import("__main__")
-
-      # Enqueue an owned reference explicitly to control when it is released.
-      node = Crython.with_gil do
-        target = Crython::LibPython.object_get_attr_string(main.to_unsafe, "__crython_release_target".to_unsafe)
-        target.null?.should be_false
-        release_node = Crython::LibCrythonRuntime.release_node_new(target)
-        if release_node.null?
-          Crython::LibPython.decref(target)
-          fail "could not allocate a Python reference release node"
-        end
-        release_node
-      end
-
+      Crython.exec("__crython_release_target = object()")
       begin
-        Crython.exec("del __crython_release_target")
-        Crython.eval("__crython_released").to_b.should be_false
+        main = Crython.import("__main__")
+        node = Crython.with_gil do
+          target = Crython::LibPython.object_get_attr_string(main.to_unsafe, "__crython_release_target".to_unsafe)
+          target.null?.should be_false
+          release_node = Crython::LibCrythonRuntime.release_node_new(target)
+          if release_node.null?
+            Crython::LibPython.decref(target)
+            fail "could not allocate a Python reference release node"
+          end
+          release_node
+        end
+
+        # Keep a reference in Python and measure the one released by Crython.
+        refcount = "__import__('sys').getrefcount(__crython_release_target)"
+        before = begin
+          Crython.eval(refcount).to_i64
+        ensure
+          Crython::LibCrythonRuntime.release_node_enqueue(node)
+        end
+        Crython.eval(refcount).to_i64.should eq(before - 1)
       ensure
-        Crython::LibCrythonRuntime.release_node_enqueue(node)
+        Crython.exec("del __crython_release_target")
       end
-      Crython.eval("__crython_released").to_b.should be_true
     end
   end
 
@@ -231,11 +225,21 @@ describe Crython do
     project_root = File.expand_path("..", __DIR__)
     children = ["before", "normal", "different", "external"]
     children << "venv" if ENV["CRYTHON_TEST_VENV"]?
-    children.each do |code|
-      output = IO::Memory.new
-      error = IO::Memory.new
-      status = Process.run("crystal", ["run", "spec/initialization_child.cr", "--", code], output: output, error: error, chdir: project_root)
-      status.success?.should be_true, output.to_s + error.to_s
+    child = File.tempfile("crython-init-spec", "")
+    child.close
+    begin
+      build_log = IO::Memory.new
+      build = Process.run("crystal", ["build", "spec/initialization_child.cr", "-o", child.path], output: build_log, error: build_log, chdir: project_root)
+      build.success?.should be_true, build_log.to_s
+
+      children.each do |code|
+        output = IO::Memory.new
+        error = IO::Memory.new
+        status = Process.run(child.path, [code], output: output, error: error, chdir: project_root)
+        status.success?.should be_true, output.to_s + error.to_s
+      end
+    ensure
+      File.delete?(child.path)
     end
   end
   it "keeps internal optional-operation and display exceptions structured and clears Python state" do
