@@ -62,6 +62,11 @@
       
     </li>
   
+  <li class=" " data-id="crython/BigInt" data-name="bigint">
+      <a href="BigInt.html">BigInt</a>
+      
+    </li>
+  
   <li class=" " data-id="crython/Bool" data-name="bool">
       <a href="Bool.html">Bool</a>
       
@@ -420,6 +425,19 @@ py_bytes.to_cr                   <span class="c"># Crystal Bytes</span>
 <span class="t">Bytes</span>.new(py_bytes)              <span class="c"># Crystal Bytes</span></code></pre>
 <p>Both directions copy the data by length, preserving all byte values, including
 embedded zeros. Use Python <code>bytes</code> for this conversion.</p>
+<h4><a id="arbitrary-precision-integers" class="anchor" href="#arbitrary-precision-integers">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Arbitrary-precision integers</h4>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;crython/big&quot;</span>
+
+<span class="t">Crython</span>.init
+value <span class="o">=</span> <span class="t">Crython</span>.eval(<span class="s">&quot;2**200&quot;</span>).to_big_i  <span class="c"># Crystal BigInt</span>
+value.to_py                             <span class="c"># Python int</span></code></pre>
+<p><code>require &quot;crython/big&quot;</code> loads Crython and Crystal's <code>big</code> library. Use <code>to_big_i</code>
+or <code>BigInt.new(py_int)</code> for arbitrary-precision conversion. The default <code>to_cr</code>
+conversion still returns <code><a href="Int64.html">Int64</a></code> for Python integers in its range.</p>
 <h4><a id="integer-ranges" class="anchor" href="#integer-ranges">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
