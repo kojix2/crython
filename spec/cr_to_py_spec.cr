@@ -1,5 +1,28 @@
 require "./spec_helper"
 
+describe Range do
+  it "converts inclusive and exclusive integer ranges to Python ranges" do
+    with_crython do
+      (-2..2_u8).to_py.to_s.should eq("range(-2, 3)")
+      (1...3).to_py.to_s.should eq("range(1, 3)")
+      (3...3).to_py.to_s.should eq("range(3, 3)")
+      (5..2).to_py.to_s.should eq("range(5, 3)")
+    end
+  end
+
+  it "adjusts the inclusive endpoint with Python integers" do
+    with_crython do
+      (UInt128::MAX..UInt128::MAX).to_py.attr("stop").to_s.should eq("340282366920938463463374607431768211456")
+    end
+  end
+
+  it "rejects missing or non-integer endpoints" do
+    expect_raises(Crython::TypeError, "Expected finite integer endpoints") { (1..).to_py }
+    expect_raises(Crython::TypeError, "Expected finite integer endpoints") { (..3).to_py }
+    expect_raises(Crython::TypeError, "Expected finite integer endpoints") { (1.0..Float64::INFINITY).to_py }
+  end
+end
+
 describe Number do
   describe UInt8 do
     it "converts to Python" do

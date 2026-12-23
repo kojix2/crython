@@ -149,6 +149,8 @@ class Crython::PyObject
         to_tuple
       elsif LibCrythonRuntime.dict_check(@raw) != 0
         to_dict
+      elsif LibCrythonRuntime.range_check(@raw) != 0
+        to_range
       elsif LibCrythonRuntime.complex_check(@raw) != 0
         to_complex
       else

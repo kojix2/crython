@@ -194,6 +194,20 @@ py_dict = {"a" => 1, "b" => 2}.to_py
 Hash(String, Int32).new(py_dict)     # Hash(String, Int32): {"a" => 1, "b" => 2}
 ```
 
+#### Integer ranges
+
+```cr
+(1..3).to_py                         # Python range(1, 4)
+(1...3).to_py                        # Python range(1, 3)
+Crython.eval("range(-2, 3)").to_range # -2_i64...3_i64
+Crython.eval("range(4, 4)").to_cr    # 4_i64...4_i64 (empty)
+```
+
+Crystal ranges must have two primitive integer endpoints. Python ranges must have
+a step of `1` and fit in a `Range(Int64, Int64)`. A Python stop of `Int64::MAX + 1`
+becomes an inclusive Crystal endpoint of `Int64::MAX`. Both conversions preserve
+the sequence without allocating an array.
+
 ### Working with Python Objects
 
 Call methods on Python objects

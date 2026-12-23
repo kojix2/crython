@@ -115,9 +115,15 @@ done:
     if (PyErr_Occurred()) PyErr_Clear();
     return result;
 }
+
+PyObject *crython_range_new(PyObject *start, PyObject *stop) {
+    return PyObject_CallFunctionObjArgs((PyObject *)&PyRange_Type, start, stop, NULL);
+}
+
 int crython_list_check(PyObject *object) { return PyList_Check(object); }
 int crython_tuple_check(PyObject *object) { return PyTuple_Check(object); }
 int crython_dict_check(PyObject *object) { return PyDict_Check(object); }
+int crython_range_check(PyObject *object) { return PyRange_Check(object); }
 int crython_long_check(PyObject *object) { return PyLong_Check(object); }
 int crython_float_check(PyObject *object) { return PyFloat_Check(object); }
 int crython_unicode_check(PyObject *object) { return PyUnicode_Check(object); }

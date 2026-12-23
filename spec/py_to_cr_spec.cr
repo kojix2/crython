@@ -1,5 +1,46 @@
 require "./spec_helper"
 
+describe "Python range conversion" do
+  it "converts step-one ranges to Int64 ranges with an exclusive endpoint" do
+    with_crython do
+      py_range = Crython.eval("range(-2, 3)")
+      py_range.to_range.should eq(-2_i64...3_i64)
+      py_range.to_cr.should eq(-2_i64...3_i64)
+      Crython.eval("range(5, 1)").to_range.to_a.should be_empty
+      Crython.eval("range(-9223372036854775808, -9223372036854775808)").to_range.should eq(Int64::MIN...Int64::MIN)
+    end
+  end
+
+  it "round-trips an inclusive Int64 maximum without enumerating the range" do
+    with_crython do
+      range = Int64::MIN..Int64::MAX
+      range.to_py.to_range.should eq(range)
+      (Int64::MAX..Int64::MAX).to_py.to_range.to_a.should eq([Int64::MAX])
+    end
+  end
+
+  it "rejects ranges with a step other than one" do
+    with_crython do
+      expect_raises(Crython::ValueError, "step must be 1") { Crython.eval("range(0, 6, 2)").to_cr }
+      expect_raises(Crython::ValueError, "step must be 1") { Crython.eval("range(4, 0, -1)").to_range }
+    end
+  end
+
+  it "rejects endpoints that cannot be represented with Int64" do
+    with_crython do
+      expect_raises(Crython::ValueError, "Integer overflow") { Crython.eval("range(0, 9223372036854775809)").to_range }
+      expect_raises(Crython::ValueError, "Integer overflow") { Crython.eval("range(-9223372036854775809, 0)").to_cr }
+      Crython.err_occurred?.should be_false
+    end
+  end
+
+  it "rejects other objects, including slices" do
+    with_crython do
+      expect_raises(Crython::TypeError, "Expected Python range") { Crython.eval("slice(1, 4)").to_range }
+    end
+  end
+end
+
 describe Number do
   describe UInt8 do
     it "converts from Python" do
