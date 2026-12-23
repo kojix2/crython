@@ -27,52 +27,6 @@ class Hash(K, V)
   end
 
   def self.new(pyobject : Crython::PyObject) : Hash(K, V)
-    Crython.with_gil do
-      if Crython::LibCrythonRuntime.dict_check(pyobject.raw) != 0
-        key_ptr = Crython::LibPython::PyObject.null
-        value_ptr = Crython::LibPython::PyObject.null
-        pos = 0_i64
-
-        hash = Hash(K, V).new
-        while Crython::LibPython.dict_next(pyobject, pointerof(pos), pointerof(key_ptr), pointerof(value_ptr)) != 0
-          Crython::LibPython.incref(key_ptr)
-          Crython::LibPython.incref(value_ptr)
-          py_key = Crython::PyObject.from_owned(key_ptr)
-          py_value = Crython::PyObject.from_owned(value_ptr)
-
-          # Convert key and value to types K and V
-          key = K.new(py_key)
-          value = V.new(py_value)
-
-          hash[key] = value
-        end
-        hash
-      else
-        # Try to convert to hash using to_cr
-        py_hash = pyobject.to_cr
-        if py_hash.is_a?(Hash)
-          # Convert each key and value to types K and V
-          result_hash = Hash(K, V).new
-          py_hash.each do |k, v|
-            key = if k.is_a?(Crython::PyObject)
-                    K.new(k)
-                  else
-                    k.as(K)
-                  end
-
-            value = if v.is_a?(Crython::PyObject)
-                      V.new(v)
-                    else
-                      v.as(V)
-                    end
-
-            result_hash[key] = value
-          end
-          result_hash
-        else
-          raise "Cannot convert #{pyobject.get_type_name} to Hash(#{K}, #{V})"
-        end
-      end
-    end
+    pyobject.to_h(K, V)
   end
 end

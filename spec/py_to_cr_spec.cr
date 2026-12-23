@@ -348,6 +348,26 @@ describe Number do
         String.new(pyobject).should eq("Hello, World!")
       end
     end
+
+    it "converts the contents of a str subclass independently of its display string" do
+      with_crython do
+        Crython.exec("class ConversionStr(str):\n    def __str__(self): return 'display'")
+        value = Crython.eval("ConversionStr('value\\x00text')")
+        String.new(value).should eq("value\0text")
+        Crython::Py2Cr.to_string(value).should eq("value\0text")
+        value.to_cr.should eq("value\0text")
+        value.to_s.should eq("display")
+      end
+    end
+
+    it "raises the same type error from both string conversion entry points" do
+      with_crython do
+        value = 42.to_py
+        expect_raises(Crython::TypeError, "Expected Python str") { String.new(value) }
+        expect_raises(Crython::TypeError, "Expected Python str") { Crython::Py2Cr.to_string(value) }
+        Crython.err_occurred?.should be_false
+      end
+    end
   end
 
   describe Char do
@@ -380,6 +400,17 @@ describe Number do
         Array(Array(Int32)).new(pyobject).should eq([[1, 2], [3, 4], [5, 6]])
       end
     end
+
+    it "accepts list and tuple subclasses in both array conversions" do
+      with_crython do
+        Crython.exec("class ConversionList(list): pass\nclass ConversionTuple(tuple): pass")
+        {"ConversionList([1, 2])", "ConversionTuple([1, 2])"}.each do |source|
+          value = Crython.eval(source)
+          value.to_a(Int32).should eq([1, 2])
+          Array(Int32).new(value).should eq([1, 2])
+        end
+      end
+    end
   end
 
   describe Hash do
@@ -390,11 +421,57 @@ describe Number do
       end
     end
 
+    it "accepts dict subclasses in both hash conversions" do
+      with_crython do
+        Crython.exec("class ConversionDict(dict): pass")
+        value = Crython.eval("ConversionDict({'a': 1})")
+        value.to_h(String, Int32).should eq({"a" => 1})
+        Hash(String, Int32).new(value).should eq({"a" => 1})
+      end
+    end
+
+    it "converts the original entries even when an element conversion mutates the dict" do
+      with_crython do
+        Crython.exec(<<-PYTHON)
+          class ClearingIndex:
+              def __index__(self):
+                  conversion_dict.clear()
+                  return 1
+          conversion_dict = {'a': ClearingIndex(), 'b': 2}
+          PYTHON
+        Hash(String, Int32).new(Crython.eval("conversion_dict")).should eq({"a" => 1, "b" => 2})
+        Crython.eval("conversion_dict").to_h(String, Int32).should be_empty
+      end
+    end
+
     # it "converts from Python with different types" do
     #   with_crython do
     #     pyobject = {a: 1, b: 2.0, c: "3"}.to_py
     #     Hash(Symbol, Int32 | Float64 | String).new(pyobject).should eq({a: 1, b: 2.0, c: "3"})
     #   end
     # end
+  end
+
+  describe "typed tuple conversion" do
+    it "preserves individual element types, including in tuples from a Python subclass" do
+      with_crython do
+        Crython.exec("class TypedConversionTuple(tuple): pass")
+        value = Crython.eval("TypedConversionTuple([1, 'two'])")
+        result = Crython::Py2Cr.to_tuple(value, Int32, String)
+        result.should be_a(Tuple(Int32, String))
+        result.should eq({1, "two"})
+        value.to_tuple.map(&.to_cr).should eq([1_i64, "two"])
+      end
+    end
+
+    it "handles empty tuples and checks the requested arity" do
+      with_crython do
+        empty = Crython.eval("()")
+        Crython::Py2Cr.to_tuple(empty).size.should eq(0)
+        expect_raises(Crython::ValueError, "Tuple size mismatch") { Crython::Py2Cr.to_tuple(empty, Int32) }
+        expect_raises(Crython::TypeError, "Expected Python tuple") { Crython.eval("[]").to_tuple }
+        Crython.err_occurred?.should be_false
+      end
+    end
   end
 end

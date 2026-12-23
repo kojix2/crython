@@ -30,39 +30,6 @@ class Array(T)
   end
 
   def self.new(pyobject : Crython::PyObject) : Array(T)
-    Crython.with_gil do
-      if Crython::LibCrythonRuntime.list_check(pyobject.raw) != 0
-        size = Crython::LibPython.list_size(pyobject)
-        Array.new(size) do |index|
-          py_item = Crython::LibPython.list_get_item(pyobject, index)
-          Crython::LibPython.incref(py_item)
-          py_obj = Crython::PyObject.from_owned(py_item)
-          T.new(py_obj)
-        end
-      elsif Crython::LibCrythonRuntime.tuple_check(pyobject.raw) != 0
-        size = Crython::LibPython.tuple_size(pyobject)
-        Array.new(size) do |index|
-          py_item = Crython::LibPython.tuple_get_item(pyobject, index)
-          Crython::LibPython.incref(py_item)
-          py_obj = Crython::PyObject.from_owned(py_item)
-          T.new(py_obj)
-        end
-      else
-        # Try to convert to array using to_cr
-        py_array = pyobject.to_cr
-        if py_array.is_a?(Array)
-          # Convert each element to type T
-          py_array.map do |item|
-            if item.is_a?(Crython::PyObject)
-              T.new(item)
-            else
-              item.as(T)
-            end
-          end
-        else
-          raise "Cannot convert #{pyobject.get_type_name} to Array(#{T})"
-        end
-      end
-    end
+    pyobject.to_a(T)
   end
 end

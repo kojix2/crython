@@ -1,148 +1,137 @@
 module Crython
-  # Module for converting Python collection objects to Crystal types
   module Py2Cr
-    # Convert a Python list to a Crystal Array
+    # Convert a Python list or tuple to a Crystal Array.
     def self.to_array(pyobject : PyObject, element_type : T.class) : Array(T) forall T
       Crython.with_gil do
-        type_name = pyobject.get_type_name
-        unless type_name == "<class 'list'>"
-          raise TypeError.new(type_name, "Array", "Expected Python list")
-        end
-
-        size = LibPython.list_size(pyobject.raw)
-        result = Array(T).new(size)
-
-        size.times do |i|
-          item = LibPython.list_get_item(pyobject.raw, i)
-          if item.null?
-            error_info = Crython.extract_python_error
-            raise ValueError.new("Failed to get list item at index #{i}#{error_info ? " - #{error_info}" : ""}")
-          end
-
-          # list_get_item returns a borrowed reference. Own it explicitly.
-          LibPython.incref(item)
-          py_item = PyObject.from_owned(item)
-
-          # Convert the item to the specified Crystal type
-          result << T.new(py_item)
-        end
-
-        result
+        items = if LibCrythonRuntime.list_check(pyobject.raw) != 0
+                  sequence_items(pyobject, tuple: false)
+                elsif LibCrythonRuntime.tuple_check(pyobject.raw) != 0
+                  sequence_items(pyobject, tuple: true)
+                else
+                  raise TypeError.new(pyobject.get_type_name, "Array", "Expected Python list or tuple")
+                end
+        items.map { |item| element_type.new(item) }
       end
     end
 
-    # Convert a Python tuple to a Crystal Tuple
-    def self.to_tuple(pyobject : PyObject, *element_types) : Tuple
+    # Convert a Python tuple to a Crystal Tuple with the requested element types.
+    def self.to_tuple(pyobject : PyObject, *element_types : *T) : Tuple forall T
       Crython.with_gil do
-        type_name = pyobject.get_type_name
-        unless type_name == "<class 'tuple'>"
-          raise TypeError.new(type_name, "Tuple", "Expected Python tuple")
+        items = to_tuple_items(pyobject)
+        if items.size != element_types.size
+          raise ValueError.new("Tuple size mismatch: Python tuple has #{items.size} elements, but expected #{element_types.size}")
         end
 
-        size = LibPython.tuple_size(pyobject.raw)
-        if size != element_types.size
-          raise ValueError.new("Tuple size mismatch: Python tuple has #{size} elements, but expected #{element_types.size}")
-        end
-
-        # Create an array to hold the converted values
-        none_obj = PyObject.from_owned(Crython.none_newref)
-        values = [] of typeof(element_types[0].new(none_obj))
-
-        size.times do |i|
-          item = LibPython.tuple_get_item(pyobject.raw, i)
-          if item.null?
-            error_info = Crython.extract_python_error
-            raise ValueError.new("Failed to get tuple item at index #{i}#{error_info ? " - #{error_info}" : ""}")
-          end
-
-          # tuple_get_item returns a borrowed reference. Own it explicitly.
-          LibPython.incref(item)
-          py_item = PyObject.from_owned(item)
-
-          # Convert the item to the specified Crystal type
-          values << element_types[i].new(py_item)
-        end
-
-        Tuple.new(values)
+        {% begin %}
+          Tuple.new(
+            {% for index in 0...T.size %}
+              element_types[{{ index }}].new(items[{{ index }}]),
+            {% end %}
+          )
+        {% end %}
       end
     end
 
-    # Convert a Python dict to a Crystal Hash
+    # Convert a Python dict to a Crystal Hash with the requested key and value types.
     def self.to_hash(pyobject : PyObject, key_type : K.class, value_type : V.class) : Hash(K, V) forall K, V
+      convert_dict(pyobject) { |key, value| {key_type.new(key), value_type.new(value)} }
+    end
+
+    def self.to_list_items(pyobject : PyObject) : Array(PyObject)
       Crython.with_gil do
-        type_name = pyobject.get_type_name
-        unless type_name == "<class 'dict'>"
-          raise TypeError.new(type_name, "Hash", "Expected Python dict")
+        if LibCrythonRuntime.list_check(pyobject.raw) == 0
+          raise TypeError.new(pyobject.get_type_name, "Array", "Expected Python list")
         end
-
-        result = Hash(K, V).new
-
-        # Get dict keys
-        keys = LibPython.dict_keys(pyobject.raw)
-        if keys.null?
-          error_info = Crython.extract_python_error
-          raise ValueError.new("Failed to get dict keys#{error_info ? " - #{error_info}" : ""}")
-        end
-
-        # Convert keys to a list for iteration
-        keys_list = LibPython.sequence_list(keys)
-        if keys_list.null?
-          LibPython.decref(keys)
-          error_info = Crython.extract_python_error
-          raise ValueError.new("Failed to convert dict keys to list#{error_info ? " - #{error_info}" : ""}")
-        end
-
-        # Get the size of the keys list
-        size = LibPython.list_size(keys_list)
-
-        # Iterate over the keys
-        size.times do |i|
-          # Get the key
-          key_item = LibPython.list_get_item(keys_list, i)
-          if key_item.null?
-            LibPython.decref(keys)
-            LibPython.decref(keys_list)
-            error_info = Crython.extract_python_error
-            raise ValueError.new("Failed to get dict key at index #{i}#{error_info ? " - #{error_info}" : ""}")
-          end
-
-          # Get the value
-          value_item = LibPython.dict_get_item(pyobject.raw, key_item)
-          if value_item.null?
-            LibPython.decref(keys)
-            LibPython.decref(keys_list)
-            error_info = Crython.extract_python_error
-            raise ValueError.new("Failed to get dict value for key at index #{i}#{error_info ? " - #{error_info}" : ""}")
-          end
-
-          # dict/list getters return borrowed references. Own them explicitly.
-          LibPython.incref(key_item)
-          LibPython.incref(value_item)
-          py_key = PyObject.from_owned(key_item)
-          py_value = PyObject.from_owned(value_item)
-
-          result[K.new(py_key)] = V.new(py_value)
-        end
-
-        # Clean up
-        LibPython.decref(keys)
-        LibPython.decref(keys_list)
-
-        result
+        sequence_items(pyobject, tuple: false)
       end
+    end
+
+    def self.to_tuple_items(pyobject : PyObject) : Array(PyObject)
+      Crython.with_gil do
+        if LibCrythonRuntime.tuple_check(pyobject.raw) == 0
+          raise TypeError.new(pyobject.get_type_name, "Tuple", "Expected Python tuple")
+        end
+        sequence_items(pyobject, tuple: true)
+      end
+    end
+
+    def self.to_dict_items(pyobject : PyObject) : Hash(PyObject, PyObject)
+      convert_dict(pyobject) { |key, value| {key, value} }
+    end
+
+    # Keep the original items alive while their conversions may run Python code.
+    private def self.sequence_items(pyobject : PyObject, *, tuple : Bool) : Array(PyObject)
+      raw = pyobject.raw
+      size = tuple ? LibPython.tuple_size(raw) : LibPython.list_size(raw)
+      Array(PyObject).new(size) do |index|
+        item = tuple ? LibPython.tuple_get_item(raw, index) : LibPython.list_get_item(raw, index)
+        if item.null?
+          error = Crython.capture_python_error
+          raise ValueError.new("Failed to read Python sequence item at index #{index}: #{error}", error)
+        end
+        own_collection_item(item)
+      end
+    end
+
+    private def self.convert_dict(pyobject : PyObject, &convert : PyObject, PyObject -> Tuple(K, V)) : Hash(K, V) forall K, V
+      Crython.with_gil do
+        if LibCrythonRuntime.dict_check(pyobject.raw) == 0
+          raise TypeError.new(pyobject.get_type_name, "Hash", "Expected Python dict")
+        end
+
+        # Snapshot both keys and values before conversion can mutate the dictionary.
+        items = LibPython.dict_items(pyobject.raw)
+        if items.null?
+          error = Crython.capture_python_error
+          raise ValueError.new("Failed to get Python dict items: #{error}", error)
+        end
+
+        begin
+          result = Hash(K, V).new
+          LibPython.list_size(items).times do |index|
+            pair = LibPython.list_get_item(items, index)
+            key = own_collection_item(LibPython.tuple_get_item(pair, 0))
+            value = own_collection_item(LibPython.tuple_get_item(pair, 1))
+            converted_key, converted_value = convert.call(key, value)
+            result[converted_key] = converted_value
+          end
+          result
+        ensure
+          LibPython.decref(items)
+        end
+      end
+    end
+
+    private def self.own_collection_item(item : LibPython::PyObject) : PyObject
+      LibPython.incref(item)
+      PyObject.from_owned(item)
     end
   end
 end
 
-# Extension methods for PyObject
 class Crython::PyObject
-  # Convert to Crystal Array
+  # Convert a Python list or tuple to a typed Crystal Array.
   def to_a(element_type : T.class) : Array(T) forall T
     Crython::Py2Cr.to_array(self, element_type)
   end
 
-  # Convert to Crystal Hash
+  # Convert a Python dict to a typed Crystal Hash.
   def to_h(key_type : K.class, value_type : V.class) : Hash(K, V) forall K, V
     Crython::Py2Cr.to_hash(self, key_type, value_type)
+  end
+
+  # Convert a Python list to a Crystal Array of Python objects.
+  def to_list : Array(PyObject)
+    Crython::Py2Cr.to_list_items(self)
+  end
+
+  # Convert a Python tuple to a Crystal Array of Python objects.
+  def to_tuple : Array(PyObject)
+    Crython::Py2Cr.to_tuple_items(self)
+  end
+
+  # Convert a Python dict to a Crystal Hash of Python objects.
+  def to_dict : Hash(PyObject, PyObject)
+    Crython::Py2Cr.to_dict_items(self)
   end
 end

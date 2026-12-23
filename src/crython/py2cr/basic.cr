@@ -18,13 +18,7 @@ module Crython
 
     # Convert a Python object to a Crystal String
     def self.to_string(pyobject : PyObject) : String
-      Crython.with_gil do
-        unless LibCrythonRuntime.unicode_check(pyobject.raw) != 0
-          raise TypeError.new(pyobject.get_type_name, "String", "Expected Python str")
-        end
-
-        String.new(pyobject)
-      end
+      String.new(pyobject)
     end
 
     # Convert a Python object to a Crystal Bool
@@ -101,7 +95,7 @@ class Crython::PyObject
       elsif LibCrythonRuntime.float_check(@raw) != 0
         to_f64
       elsif LibCrythonRuntime.unicode_check(@raw) != 0
-        to_s
+        Crython::Py2Cr.to_string(self)
       elsif LibCrythonRuntime.none_check(@raw) != 0
         nil
       elsif LibCrythonRuntime.list_check(@raw) != 0
@@ -117,112 +111,6 @@ class Crython::PyObject
       else
         raise TypeError.new(get_type_name, "Crystal type", "Unsupported Python type")
       end
-    end
-  end
-
-  # Convert Python list to Crystal Array(PyObject)
-  def to_list : Array(PyObject)
-    Crython.with_gil do
-      size = LibPython.list_size(@raw)
-      result = Array(PyObject).new(size)
-
-      size.times do |i|
-        item = LibPython.list_get_item(@raw, i)
-        if item.null?
-          error_info = Crython.extract_python_error
-          raise ValueError.new("Failed to get list item at index #{i}#{error_info ? " - #{error_info}" : ""}")
-        end
-
-        # list_get_item returns a borrowed reference. Own it explicitly.
-        LibPython.incref(item)
-        py_item = PyObject.from_owned(item)
-        result << py_item
-      end
-
-      result
-    end
-  end
-
-  # Convert Python tuple to Crystal Array(PyObject)
-  def to_tuple : Array(PyObject)
-    Crython.with_gil do
-      size = LibPython.tuple_size(@raw)
-      result = Array(PyObject).new(size)
-
-      size.times do |i|
-        item = LibPython.tuple_get_item(@raw, i)
-        if item.null?
-          error_info = Crython.extract_python_error
-          raise ValueError.new("Failed to get tuple item at index #{i}#{error_info ? " - #{error_info}" : ""}")
-        end
-
-        # tuple_get_item returns a borrowed reference. Own it explicitly.
-        LibPython.incref(item)
-        py_item = PyObject.from_owned(item)
-        result << py_item
-      end
-
-      result
-    end
-  end
-
-  # Convert Python dict to Crystal Hash(PyObject, PyObject)
-  def to_dict : Hash(PyObject, PyObject)
-    Crython.with_gil do
-      result = Hash(PyObject, PyObject).new
-
-      # Get dict keys
-      keys = LibPython.dict_keys(@raw)
-      if keys.null?
-        error_info = Crython.extract_python_error
-        raise ValueError.new("Failed to get dict keys#{error_info ? " - #{error_info}" : ""}")
-      end
-
-      # Convert keys to a list for iteration
-      keys_list = LibPython.sequence_list(keys)
-      if keys_list.null?
-        LibPython.decref(keys)
-        error_info = Crython.extract_python_error
-        raise ValueError.new("Failed to convert dict keys to list#{error_info ? " - #{error_info}" : ""}")
-      end
-
-      # Get the size of the keys list
-      size = LibPython.list_size(keys_list)
-
-      # Iterate over the keys
-      size.times do |i|
-        # Get the key
-        key_item = LibPython.list_get_item(keys_list, i)
-        if key_item.null?
-          LibPython.decref(keys)
-          LibPython.decref(keys_list)
-          error_info = Crython.extract_python_error
-          raise ValueError.new("Failed to get dict key at index #{i}#{error_info ? " - #{error_info}" : ""}")
-        end
-
-        # Get the value
-        value_item = LibPython.dict_get_item(@raw, key_item)
-        if value_item.null?
-          LibPython.decref(keys)
-          LibPython.decref(keys_list)
-          error_info = Crython.extract_python_error
-          raise ValueError.new("Failed to get dict value for key at index #{i}#{error_info ? " - #{error_info}" : ""}")
-        end
-
-        # dict/list getters return borrowed references. Own them explicitly.
-        LibPython.incref(key_item)
-        LibPython.incref(value_item)
-        py_key = PyObject.from_owned(key_item)
-        py_value = PyObject.from_owned(value_item)
-
-        result[py_key] = py_value
-      end
-
-      # Clean up
-      LibPython.decref(keys)
-      LibPython.decref(keys_list)
-
-      result
     end
   end
 

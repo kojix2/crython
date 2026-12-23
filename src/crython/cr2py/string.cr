@@ -8,6 +8,10 @@ class String
 
   def self.new(pyobject : Crython::PyObject) : String
     Crython.with_gil do
+      if Crython::LibCrythonRuntime.unicode_check(pyobject.raw) == 0
+        raise Crython::TypeError.new(pyobject.get_type_name, "String", "Expected Python str")
+      end
+
       bytesize = uninitialized LibC::SSizeT
       ptr = Crython::LibPython.unicode_as_utf8_and_size(pyobject, pointerof(bytesize))
       if ptr.null?
