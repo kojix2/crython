@@ -275,6 +275,8 @@ describe Crython do
         class CrythonFailingDisplay:
             def __str__(self):
                 raise RuntimeError("display failure")
+            def __repr__(self):
+                raise RuntimeError("representation failure")
         __crython_property = CrythonFailingProperty()
         __crython_display = CrythonFailingDisplay()
         PYTHON
@@ -288,6 +290,10 @@ describe Crython do
       call_error.python_error.as(Crython::PythonErrorInfo).message.should contain("call failure")
       display_error = expect_raises(Crython::CrythonError) { main.attr("__crython_display").to_s }
       display_error.python_error.as(Crython::PythonErrorInfo).message.should contain("display failure")
+      repr_error = expect_raises(Crython::ValueError) { main.attr("__crython_display").inspect }
+      repr_error.python_error.as(Crython::PythonErrorInfo).message.should contain("representation failure")
+      encoding_error = expect_raises(Crython::ValueError) { String.new(Crython.eval("'\\ud800'")) }
+      encoding_error.python_error.as(Crython::PythonErrorInfo).type_name.should eq("UnicodeEncodeError")
       Crython.err_occurred?.should be_false
       Crython.eval("6 * 7").to_i64.should eq(42)
     end

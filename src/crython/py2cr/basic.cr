@@ -4,9 +4,8 @@ module Crython
     # Convert a Python object to a Crystal Int32
     def self.to_int32(pyobject : PyObject) : Int32
       Crython.with_gil do
-        type_name = pyobject.get_type_name
         unless LibCrythonRuntime.long_check(pyobject.raw) != 0
-          raise TypeError.new(type_name, "Int32", "Expected Python int")
+          raise TypeError.new(pyobject.get_type_name, "Int32", "Expected Python int")
         end
 
         value = LibPython.long_as_long(pyobject.raw)
@@ -23,9 +22,8 @@ module Crython
     # Convert a Python object to a Crystal Int64
     def self.to_int64(pyobject : PyObject) : Int64
       Crython.with_gil do
-        type_name = pyobject.get_type_name
         unless LibCrythonRuntime.long_check(pyobject.raw) != 0
-          raise TypeError.new(type_name, "Int64", "Expected Python int")
+          raise TypeError.new(pyobject.get_type_name, "Int64", "Expected Python int")
         end
 
         value = LibPython.long_as_long_long(pyobject.raw)
@@ -42,9 +40,8 @@ module Crython
     # Convert a Python object to a Crystal Float64
     def self.to_float64(pyobject : PyObject) : Float64
       Crython.with_gil do
-        type_name = pyobject.get_type_name
         unless LibCrythonRuntime.float_check(pyobject.raw) != 0
-          raise TypeError.new(type_name, "Float64", "Expected Python float")
+          raise TypeError.new(pyobject.get_type_name, "Float64", "Expected Python float")
         end
 
         value = LibPython.float_as_double(pyobject.raw)
@@ -61,27 +58,19 @@ module Crython
     # Convert a Python object to a Crystal String
     def self.to_string(pyobject : PyObject) : String
       Crython.with_gil do
-        type_name = pyobject.get_type_name
         unless LibCrythonRuntime.unicode_check(pyobject.raw) != 0
-          raise TypeError.new(type_name, "String", "Expected Python str")
+          raise TypeError.new(pyobject.get_type_name, "String", "Expected Python str")
         end
 
-        bytesize = uninitialized LibC::SSizeT
-        ptr = LibPython.unicode_as_utf8_and_size(pyobject.raw, pointerof(bytesize))
-        if ptr.null?
-          raise ValueError.new("Failed to convert Python string to UTF-8")
-        end
-
-        String.new(ptr, bytesize.to_i)
+        String.new(pyobject)
       end
     end
 
     # Convert a Python object to a Crystal Bool
     def self.to_bool(pyobject : PyObject) : Bool
       Crython.with_gil do
-        type_name = pyobject.get_type_name
         unless LibCrythonRuntime.bool_check(pyobject.raw) != 0
-          raise TypeError.new(type_name, "Bool", "Expected Python bool")
+          raise TypeError.new(pyobject.get_type_name, "Bool", "Expected Python bool")
         end
 
         LibPython.object_is_true(pyobject.raw) != 0
@@ -91,7 +80,6 @@ module Crython
     # Check if a Python object is None
     def self.is_none?(pyobject : PyObject) : Bool
       Crython.with_gil do
-        type_name = pyobject.get_type_name
         LibCrythonRuntime.none_check(pyobject.raw) != 0
       end
     end
@@ -105,26 +93,21 @@ class Crython::PyObject
     Crython.with_gil do
       type_obj = LibPython.object_type(@raw)
       if type_obj.null?
+        LibPython.err_clear
         next "unknown"
       end
 
-      type_str = LibPython.object_str(type_obj)
-      if type_str.null?
+      begin
+        if type_name = take_python_string(LibPython.object_str(type_obj))
+          type_name
+        else
+          LibPython.err_clear
+          "unknown"
+        end
+      ensure
         LibPython.decref(type_obj)
-        next "unknown"
       end
-
-      type_name = String.new(LibPython.unicode_as_utf8(type_str))
-      LibPython.decref(type_str)
-      LibPython.decref(type_obj)
-
-      type_name
     end
-  end
-
-  # Access the raw Python object pointer
-  def raw
-    @raw
   end
 
   # Convert to Crystal Int32
@@ -140,31 +123,6 @@ class Crython::PyObject
   # Convert to Crystal Float64
   def to_f64 : Float64
     Crython::Py2Cr.to_float64(self)
-  end
-
-  # Convert to Crystal String
-  def to_s(io : IO) : Nil
-    string = Crython.with_gil do
-      s = LibPython.object_str(@raw)
-      if s.null?
-        python_error = Crython.capture_python_error
-        raise CrythonError.new("Error converting Python object to string#{python_error ? " - #{python_error}" : ""}", python_error)
-      end
-      begin
-        bytesize = uninitialized LibC::SSizeT
-
-        ptr = LibPython.unicode_as_utf8_and_size(s, pointerof(bytesize))
-
-        if ptr.null?
-          python_error = Crython.capture_python_error
-          raise CrythonError.new("Error converting Python object to string#{python_error ? " - #{python_error}" : ""}", python_error)
-        end
-        String.new(ptr, bytesize.to_i)
-      ensure
-        LibPython.decref(s)
-      end
-    end
-    io.print string
   end
 
   # Convert to Crystal Bool

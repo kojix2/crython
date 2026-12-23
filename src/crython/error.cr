@@ -70,9 +70,6 @@ module Crython
 
   # Raised when a Python value error occurs
   class ValueError < CrythonError
-    def initialize(message : String)
-      super(message)
-    end
   end
 
   # Whether the Python interpreter raised an error.

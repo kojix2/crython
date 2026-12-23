@@ -99,7 +99,9 @@ module Crython
     end
 
     private def invoke_raw(callable : LibPython::PyObject, name : String, args, kwargs) : LibPython::PyObject
-      args_tuple = build_args_tuple(args, name)
+      args_tuple = build_tuple(args) do
+        CallError.new(name, "Error building args tuple - #{Crython.extract_python_error}")
+      end
       kwargs_dict = build_kwargs_dict(kwargs, name)
       begin
         result = LibPython.object_call(callable, args_tuple, kwargs_dict)
@@ -114,25 +116,23 @@ module Crython
       end
     end
 
-    private def build_args_tuple(args, name : String) : LibPython::PyObject
-      tuple = LibPython.tuple_new(args.size)
-      if tuple.null?
-        error_info = Crython.extract_python_error
-        raise CallError.new(name, "Error building args tuple - #{error_info}")
-      end
+    private def as_py_object(value) : PyObject
+      value.is_a?(PyObject) ? value : value.to_py
+    end
+
+    private def build_tuple(items, &error : -> CrythonError) : LibPython::PyObject
+      tuple = LibPython.tuple_new(items.size)
+      raise error.call if tuple.null?
 
       complete = false
       begin
-        args.each_with_index do |arg, index|
-          value_py = arg.is_a?(PyObject) ? arg.as(PyObject) : arg.to_py
-          value_raw = value_py.to_unsafe
+        items.each_with_index do |item, index|
+          value = as_py_object(item)
+          value_raw = value.to_unsafe
           LibPython.incref(value_raw)
 
           # PyTuple_SetItem steals this reference even when it fails.
-          if LibPython.tuple_set_item(tuple, index, value_raw) < 0
-            error_info = Crython.extract_python_error
-            raise CallError.new(name, "Error building args tuple - #{error_info}")
-          end
+          raise error.call if LibPython.tuple_set_item(tuple, index, value_raw) < 0
         end
         complete = true
         tuple
@@ -161,7 +161,7 @@ module Crython
           end
 
           begin
-            value_py = value.is_a?(PyObject) ? value.as(PyObject) : value.to_py
+            value_py = as_py_object(value)
             if LibPython.dict_set_item(dict, key, value_py.to_unsafe) < 0
               error_info = Crython.extract_python_error
               raise CallError.new(name, "Error building kwargs dict - #{error_info}")
@@ -179,42 +179,19 @@ module Crython
 
     def [](*key) : PyObject
       Crython.with_gil do
-        # __getitem__
-        if key.size <= 1
-          py_key = nil
-          py_key_raw = Pointer(Void).null.as(LibPython::PyObject)
-          if key.size == 1 && key[0].is_a?(PyObject)
-            py_key_raw = key[0].as(PyObject).to_unsafe
-          else
-            py_key = key.size == 1 ? key[0].to_py : nil.to_py
-            py_key_raw = py_key.not_nil!.to_unsafe
-          end
-
-          ptr = LibPython.object_get_item(@raw, py_key_raw)
-        else
-          key_tuple = LibPython.tuple_new(key.size)
-          key.each_with_index do |item, index|
-            py_item_raw = Pointer(Void).null.as(LibPython::PyObject)
-            if item.is_a?(PyObject)
-              py_item_raw = item.as(PyObject).to_unsafe
-              LibPython.incref(py_item_raw)
-            else
-              py_item = item.to_py
-              py_item_raw = py_item.to_unsafe
-
-              LibPython.incref(py_item_raw)
-            end
-
-            if LibPython.tuple_set_item(key_tuple, index, py_item_raw) < 0
-              error_info = Crython.extract_python_error
-              LibPython.decref(key_tuple)
-              raise ItemError.new("Error building key tuple - #{error_info}")
-            end
-          end
-
-          ptr = LibPython.object_get_item(@raw, key_tuple)
-          LibPython.decref(key_tuple)
-        end
+        ptr = if key.size <= 1
+                py_key = as_py_object(key.first?)
+                LibPython.object_get_item(@raw, py_key.to_unsafe)
+              else
+                key_tuple = build_tuple(key) do
+                  ItemError.new("Error building key tuple - #{Crython.extract_python_error}")
+                end
+                begin
+                  LibPython.object_get_item(@raw, key_tuple)
+                ensure
+                  LibPython.decref(key_tuple)
+                end
+              end
 
         if ptr.null?
           python_error = Crython.capture_python_error
@@ -226,29 +203,9 @@ module Crython
 
     def []=(key, value) : Nil
       Crython.with_gil do
-        # __setitem__
-        py_key = nil
-        py_value = nil
-        py_key_raw = Pointer(Void).null.as(LibPython::PyObject)
-        py_value_raw = Pointer(Void).null.as(LibPython::PyObject)
-
-        if key.is_a?(PyObject)
-          py_key_raw = key.as(PyObject).to_unsafe
-        else
-          py_key = key.to_py
-          py_key_raw = py_key.not_nil!.to_unsafe
-        end
-
-        if value.is_a?(PyObject)
-          py_value_raw = value.as(PyObject).to_unsafe
-        else
-          py_value = value.to_py
-          py_value_raw = py_value.not_nil!.to_unsafe
-        end
-
-        r = LibPython.object_set_item(@raw, py_key_raw, py_value_raw)
-
-        if r < 0
+        py_key = as_py_object(key)
+        py_value = as_py_object(value)
+        if LibPython.object_set_item(@raw, py_key.to_unsafe, py_value.to_unsafe) < 0
           python_error = Crython.capture_python_error
           raise ItemError.new(python_error.try(&.to_s), python_error)
         end
@@ -282,47 +239,51 @@ module Crython
     {% end %}
 
     def to_s(io) : Nil
-      string = Crython.with_gil do
-        s = LibPython.object_str(@raw)
-        if s.null?
-          error = Crython.capture_python_error
-          raise ValueError.new("Failed to convert Python object to string#{error ? " - #{error}" : ""}")
-        end
-        begin
-          bytesize = uninitialized LibC::SSizeT
-          ptr = LibPython.unicode_as_utf8_and_size(s, pointerof(bytesize))
-          if ptr.null?
-            error = Crython.capture_python_error
-            raise ValueError.new("Failed to convert Python string to UTF-8#{error ? " - #{error}" : ""}")
-          end
-          String.new(ptr, bytesize.to_i)
-        ensure
-          LibPython.decref(s)
-        end
+      string = python_display(ValueError, "Failed to convert Python object to string", "Failed to convert Python string to UTF-8") do
+        LibPython.object_str(@raw)
+      end
+      io.print string
+    end
+
+    def to_s(io : IO) : Nil
+      string = python_display(CrythonError, "Error converting Python object to string") do
+        LibPython.object_str(@raw)
       end
       io.print string
     end
 
     def inspect(io) : Nil
-      string = Crython.with_gil do
-        s = LibPython.object_repr(@raw)
-        if s.null?
-          error = Crython.capture_python_error
-          raise ValueError.new("Failed to get Python object representation#{error ? " - #{error}" : ""}")
-        end
-        begin
-          bytesize = uninitialized LibC::SSizeT
-          ptr = LibPython.unicode_as_utf8_and_size(s, pointerof(bytesize))
-          if ptr.null?
-            error = Crython.capture_python_error
-            raise ValueError.new("Failed to convert Python string to UTF-8#{error ? " - #{error}" : ""}")
-          end
-          String.new(ptr, bytesize.to_i)
-        ensure
-          LibPython.decref(s)
-        end
+      string = python_display(ValueError, "Failed to get Python object representation", "Failed to convert Python string to UTF-8") do
+        LibPython.object_repr(@raw)
       end
       io.print string
+    end
+
+    private def python_display(error_type : CrythonError.class, message : String, encoding_message : String = message, &render : -> LibPython::PyObject) : String
+      Crython.with_gil do
+        text = render.call
+        if string = take_python_string(text)
+          next string
+        end
+
+        error = Crython.capture_python_error
+        detail = text.null? ? message : encoding_message
+        detail += " - #{error}" if error
+        raise error_type.new(detail, error)
+      end
+    end
+
+    # Copy the text and release the owned Python reference while holding the GIL.
+    private def take_python_string(text : LibPython::PyObject) : String?
+      return if text.null?
+
+      begin
+        bytesize = uninitialized LibC::SSizeT
+        ptr = LibPython.unicode_as_utf8_and_size(text, pointerof(bytesize))
+        String.new(ptr, bytesize.to_i) unless ptr.null?
+      ensure
+        LibPython.decref(text)
+      end
     end
 
     def to_py : PyObject

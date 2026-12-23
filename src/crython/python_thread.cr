@@ -3,7 +3,7 @@ require "deque"
 module Crython
   # Runs all CPython operations on one OS thread for the lifetime of the process.
   private class PythonThread
-    # A raw Thread has no fiber scheduler to park a Channel receiver.
+    # Raw threads wait on a condition variable for their replies.
     private class ThreadReply(T)
       @mutex = Thread::Mutex.new
       @ready = Thread::ConditionVariable.new
@@ -18,10 +18,11 @@ module Crython
 
       def receive : T
         @mutex.synchronize do
-          while @reply.nil?
+          loop do
+            reply = @reply
+            break reply unless reply.nil?
             @ready.wait(@mutex)
           end
-          @reply.not_nil!
         end
       end
     end

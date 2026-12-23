@@ -30,6 +30,14 @@ describe Crython::PyObject do
         py_dict["x"].to_cr.should eq(42)
       end
     end
+
+    it "supports tuple keys with Crystal and Python objects" do
+      with_crython do
+        py_dict = Crython.eval("{None: 0, ('x', 1): 42}")
+        py_dict.[].to_i64.should eq(0)
+        py_dict["x".to_py, 1].to_i64.should eq(42)
+      end
+    end
   end
 
   describe "attribute mutation" do

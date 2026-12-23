@@ -10,7 +10,10 @@ class String
     Crython.with_gil do
       bytesize = uninitialized LibC::SSizeT
       ptr = Crython::LibPython.unicode_as_utf8_and_size(pyobject, pointerof(bytesize))
-      raise Crython::ValueError.new("Failed to convert Python string to UTF-8") if ptr.null?
+      if ptr.null?
+        python_error = Crython.capture_python_error
+        raise Crython::ValueError.new("Failed to convert Python string to UTF-8", python_error)
+      end
       String.new(ptr, bytesize.to_i)
     end
   end
@@ -26,11 +29,6 @@ struct Char
   end
 
   def self.new(pyobject : Crython::PyObject) : Char
-    Crython.with_gil do
-      bytesize = uninitialized LibC::SSizeT
-      ptr = Crython::LibPython.unicode_as_utf8_and_size(pyobject, pointerof(bytesize))
-      raise Crython::ValueError.new("Failed to convert Python string to UTF-8") if ptr.null?
-      String.new(ptr, bytesize.to_i)[0]
-    end
+    String.new(pyobject)[0]
   end
 end

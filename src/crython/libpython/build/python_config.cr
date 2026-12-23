@@ -8,7 +8,7 @@ end
 output = IO::Memory.new
 error = IO::Memory.new
 begin
-  status = Process.run(python, ["-I", "-c", <<-'PYTHON'], output: output, error: error)
+  status = Process.run(python, ["-I", "-c", <<-PYTHON], output: output, error: error)
     import json
     import pathlib
     import shlex

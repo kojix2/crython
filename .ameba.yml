@@ -12,23 +12,11 @@ Version: "1.7.1"
 Lint/NotNil:
   Excluded:
   - examples/safe_calls.cr
-  - src/crython/env.cr
-  - src/crython/pyobject.cr
 
 Lint/SpecFilename:
   Excluded:
   - spec/_ci_spec_runner.cr
   - spec/initialization_child.cr
-
-Lint/UselessAssign:
-  Excluded:
-  - src/crython/cr2py/array.cr
-  - src/crython/cr2py/hash.cr
-  - src/crython/cr2py/named_tuple.cr
-  - src/crython/cr2py/tuple.cr
-  - src/crython/error.cr
-  - src/crython/py2cr/basic.cr
-  - src/crython/pyobject.cr
 
 Naming/AccessorMethodName:
   Excluded:

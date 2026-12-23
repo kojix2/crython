@@ -139,7 +139,7 @@ module Crython
       python_error = capture_python_error
       error_info = python_error.try &.to_s
       message = "Error #{operation}#{error_info ? " - #{error_info}" : ""}"
-      message += syntax_hint.not_nil! if syntax_hint && error_info && error_info.includes?("SyntaxError")
+      message += syntax_hint if syntax_hint && error_info && error_info.includes?("SyntaxError")
       raise CrythonError.new(message, python_error)
     end
 
