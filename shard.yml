@@ -7,7 +7,4 @@ authors:
 description: |
   Crystal meets Python
 
-scripts:
-  postinstall: make release=1
-
 license: MIT

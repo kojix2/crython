@@ -1,5 +1,10 @@
 require "../src/crython"
 
+build = Crython.build_python
+puts "build_executable=#{build[:executable]}"
+puts "build_version=#{build[:version]}"
+puts "build_library=#{build[:library]}"
+
 Crython.init
 sys = Crython.import("sys")
 puts "embedded_version=" + sys.attr("version").to_s

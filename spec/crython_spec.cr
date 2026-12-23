@@ -222,11 +222,10 @@ describe Crython do
     project_root = File.expand_path("..", __DIR__)
     children = ["before", "normal", "different", "external"]
     children << "venv" if ENV["CRYTHON_TEST_VENV"]?
-    link_flags = ENV["CRYTHON_LINK_FLAGS"]? || raise "CRYTHON_LINK_FLAGS must be set when running initialization child specs"
     children.each do |code|
       output = IO::Memory.new
       error = IO::Memory.new
-      status = Process.run("crystal", ["run", "spec/initialization_child.cr", "--link-flags", link_flags, "--", code], output: output, error: error, chdir: project_root)
+      status = Process.run("crystal", ["run", "spec/initialization_child.cr", "--", code], output: output, error: error, chdir: project_root)
       status.success?.should be_true, output.to_s + error.to_s
     end
   end

@@ -1,4 +1,7 @@
-@[Link(ldflags: "#{__DIR__}/crython_runtime.c -std=c11")]
+{% unless flag?(:docs) %}
+  {{ run("./build/python_config.cr", __DIR__) }}
+{% end %}
+
 lib Crython::LibCrythonRuntime
   fun initialize = crython_initialize(program_name : LibC::Char*, error_message : LibC::Char**) : Int32
   fun free_string = crython_free_string(value : LibC::Char*)

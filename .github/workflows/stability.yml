@@ -50,8 +50,7 @@ jobs:
             done
           } > spec/_ci_spec_runner.cr
 
-          LINK_FLAGS="$(make --no-print-directory print-link-flags)"
-          crystal build spec/_ci_spec_runner.cr --error-trace --link-flags "${LINK_FLAGS}" -o ci-logs/spec-bin
+          crystal build spec/_ci_spec_runner.cr --error-trace -o ci-logs/spec-bin
           cp -f spec/_ci_spec_runner.cr ci-logs/spec_runner.cr
       - name: Run tests repeatedly
         run: |
@@ -60,9 +59,7 @@ jobs:
           : > ci-logs/started.log
 
           ITERATIONS=100
-          PYTHON_LIBDIR="$(make --no-print-directory print-python-libdir)"
-          CRYTHON_LINK_FLAGS="$(make --no-print-directory print-link-flags)"
-          echo "Command: env CRYTHON_DEBUG=1 PYTHONFAULTHANDLER=1 PYTHONMALLOC=debug LD_LIBRARY_PATH=${PYTHON_LIBDIR}:\${LD_LIBRARY_PATH} ./ci-logs/spec-bin -v" > ci-logs/config.log
+          echo "Command: env CRYTHON_DEBUG=1 PYTHONFAULTHANDLER=1 PYTHONMALLOC=debug ./ci-logs/spec-bin -v" > ci-logs/config.log
           echo "Iterations: ${ITERATIONS}" >> ci-logs/config.log
           ulimit -c unlimited || true
 
@@ -73,8 +70,6 @@ jobs:
               CRYTHON_DEBUG=1 \
               PYTHONFAULTHANDLER=1 \
               PYTHONMALLOC=debug \
-              CRYTHON_LINK_FLAGS="$CRYTHON_LINK_FLAGS" \
-              LD_LIBRARY_PATH="${PYTHON_LIBDIR}:${LD_LIBRARY_PATH:-}" \
               ./ci-logs/spec-bin -v 2>&1 | tee "$LOG_FILE"; then
               echo "Iteration $i failed" | tee -a "$LOG_FILE"
 

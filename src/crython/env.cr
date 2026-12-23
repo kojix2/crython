@@ -31,11 +31,17 @@ module Crython
     STDERR.puts("[crython][debug] #{message}") if debug_enabled?
   end
 
+  # The executable, version, and library selected at build time.
+  def self.build_python : NamedTuple(executable: String, version: String, library: String)
+    BuildPython::CONFIG
+  end
+
   # Initialize CPython once for this process. Attaching to an interpreter
   # initialized by another library is deliberately unsupported.
   def self.init(python_executable : String? = nil) : Nil
+    executable = python_executable || build_python[:executable]
     if @@initialized
-      return if @@python_executable == python_executable
+      return if @@python_executable == executable
       raise InitializationError.new("Crython is already initialized with a different python_executable")
     end
 
@@ -44,18 +50,17 @@ module Crython
     end
 
     error_message = Pointer(LibC::Char).null
-    executable_ptr = python_executable ? python_executable.not_nil!.to_unsafe : Pointer(LibC::Char).null
-    if LibCrythonRuntime.initialize(executable_ptr, pointerof(error_message)) != 0
+    if LibCrythonRuntime.initialize(executable.to_unsafe, pointerof(error_message)) != 0
       message = error_message.null? ? "unknown PyConfig initialization failure" : String.new(error_message)
       LibCrythonRuntime.free_string(error_message) unless error_message.null?
       raise InitializationError.new("Python initialization failed: #{message}")
     end
 
     @@owner_thread = Thread.current
-    @@python_executable = python_executable
+    @@python_executable = executable
     @@initialized = true
     LibPython.eval_save_thread
-    debug_log("init:python runtime initialized")
+    debug_log("init:python runtime initialized executable=#{executable} libpython=#{build_python[:library]}")
   end
 
   # Whether the Crython-managed CPython runtime is available.

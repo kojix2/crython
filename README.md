@@ -12,8 +12,7 @@ Crython is a tool that lets you use [Python](https://github.com/python/cpython) 
 
 ## Installation
 
-- You need CPython 3.12 or later. CPython 3.14 is the primary test target.
-- Make sure `python3-config --cflags --embed --ldflags` works.
+- Install CPython 3.12 or later with its development headers and library. CPython 3.14 is the primary test target.
 
 Add this to your dependencies:
 
@@ -27,13 +26,7 @@ dependencies:
 
 Use this when integrating Crython into your own Crystal app
 
-1. Verify your Python toolchain:
-
-```bash
-python3-config --cflags --embed --ldflags
-```
-
-2. Create your minimal app:
+Create `src/main.cr`.
 
 ```cr
 require "crython"
@@ -43,52 +36,31 @@ Crython.exec("x = 40 + 2")
 puts Crython.eval("x").to_cr  # 42
 ```
 
-3. Install dependencies and build:
+Install dependencies, build, and run the app.
 
 ```bash
 shards install
-PYTHON_CFLAGS="$(python3-config --cflags | sed -E 's/(^|[[:space:]])-arch[[:space:]]+(arm64|x86_64)/\1/g')"
-crystal build src/main.cr -o app \
-  --link-flags "$PYTHON_CFLAGS $(python3-config --embed --ldflags) -lm"
-```
-
-4. Run your app (set runtime library path if needed):
-
-```bash
-export LD_LIBRARY_PATH=$(python3 -c "import sysconfig; print(sysconfig.get_config_var('LIBDIR'))"):$LD_LIBRARY_PATH
+crystal build src/main.cr -o app
 ./app
 ```
 
-## Environment Setup
+## Selecting Python
 
-Crython can be run either directly with Crystal commands or via `make`.
+Crython checks `PATH` for `python` at build time and falls back to `python3` if needed. The selected Python supplies the headers and library for the build. `Crython.init` defaults to the same executable to find the standard library and installed packages.
 
-The `make` commands below are for this Crython repository itself (development, examples, tests), not for your downstream app.
-
-- `make test` / `make run ...` are convenience shortcuts.
-- They automatically apply Python linker flags and runtime library paths.
-- Run `make doctor` to print detected Python and linker settings when troubleshooting build/runtime issues.
-
-When running binaries directly (without `make`), set `LD_LIBRARY_PATH` manually:
+Activate a virtual environment before building to select it through `PATH`, or set `CRYTHON_PYTHON` to an executable for a specific build.
 
 ```bash
-export LD_LIBRARY_PATH=$(python3 -c \
-"import sysconfig; print(sysconfig.get_config_var('LIBDIR'))"):$LD_LIBRARY_PATH
+CRYTHON_PYTHON=/path/to/venv/bin/python crystal build src/main.cr -o app
 ```
 
-This command adds the Python library directory to `LD_LIBRARY_PATH`.
-
-### Useful Environment Variables
-
-- `CRYTHON_DEBUG=1`: Enables Crython debug logs.
-- `LD_LIBRARY_PATH=...`: Python shared library search path (mainly needed for direct execution).
-- `LDFLAGS=...`: Override link flags when your Python environment is non-standard.
-
-To use Crython in your Crystal project, add this line:
+Use `Crython.build_python` to inspect the chosen executable, version, and library without initializing Python.
 
 ```cr
-require "crython"
+pp Crython.build_python
 ```
+
+In the Crython repository, `make doctor` shows the build selection and the initialized runtime. Pass the same `CRYTHON_PYTHON` setting to `make doctor` to inspect an explicit selection. `CRYTHON_DEBUG=1` also logs the runtime executable and linked library at initialization.
 
 For complex numbers, also add:
 
@@ -101,7 +73,7 @@ require "complex"
 ### Runtime Lifecycle
 
 - Crython initializes one embedded Python runtime per process and reuses it until process exit.
-- Call `Crython.init` once before using the library. Pass `python_executable: "/path/to/python"` only when you need to select a specific environment.
+- Call `Crython.init` once before using the library. To select a different environment at runtime, pass `python_executable: "/path/to/python"` for a Python compatible with the linked CPython library.
 - Python globals, imported modules, and definitions persist across calls. Crython does not support interpreter finalization or reinitialization.
 
 `session` was deliberately removed. CPython exposes finalization APIs, but an embedding library cannot safely promise that `Py_Finalize*` followed by reinitialization will reset every extension module, Python-owned resource, or live `PyObject` wrapper. A per-block `session` would therefore either falsely imply that it resets Python or leave state alive across its boundary. Crython instead exposes the honest lifecycle: initialize once, reuse one interpreter for the process, and treat Python globals as process-lifetime state.
@@ -328,11 +300,10 @@ end
 
 You can run tests either directly or via `make`.
 
-Direct execution (explicit link flags):
+Run the specs with Crystal directly.
 
 ```bash
-PYTHON_CFLAGS="$(python3-config --cflags | sed -E 's/(^|[[:space:]])-arch[[:space:]]+(arm64|x86_64)/\1/g')"
-crystal spec --link-flags "$PYTHON_CFLAGS $(python3-config --embed --ldflags) -lm"
+crystal spec
 ```
 
 Or use `make` as a shortcut:
@@ -356,8 +327,6 @@ make test CRYTHON_DEBUG=1
 ```bash
 uv run make test CRYTHON_DEBUG=1
 ```
-
-Direct `crystal spec` works as long as you pass proper Python link flags.
 
 ## Examples
 
@@ -411,29 +380,15 @@ plt.show
 - Symbol conversion: Crystal cannot create Symbols at runtime, so Python strings cannot be converted to Crystal Symbols.
 - Union types: Converting Python collections with mixed types to Crystal collections with union types is not fully supported.
 
-## Building Examples with Custom Python Library
-
-`python3-config` usually provides the correct flags for linking. If it doesn't, you can manually set `LDFLAGS` to your environment's library path. For example, if using micromamba:
-
-```bash
-LDFLAGS="-L/Users/<your-username>/micromamba/envs/crython/lib -lpython3.14" make examples
-```
-
-Replace `<your-username>` with your actual username and adjust the path as necessary.
-
 ## Troubleshooting
 
-### Library Not Found
+### Python development files are missing
 
-If you get an error like `error while loading shared libraries: libpython3.x.so.1.0: cannot open shared object file: No such file or directory`, make sure you've set the `LD_LIBRARY_PATH` correctly:
+The build error reports the selected Python and the paths searched for its development files. Install the headers and library for that Python, or select a different installation with `CRYTHON_PYTHON`.
 
-```bash
-export LD_LIBRARY_PATH=$(python3 -c "import sysconfig; print(sysconfig.get_config_var('LIBDIR'))"):$LD_LIBRARY_PATH
-```
+### Running a binary on another machine
 
-### Linking Errors
-
-If you encounter linking errors during compilation, check that `python3-config --cflags --embed --ldflags` returns the correct flags for your Python installation.
+The executable uses the CPython library and environment selected at build time. Rebuild it in the destination environment, or deploy a compatible Python library and environment with the executable and configure the target loader and `Crython.init` for those paths.
 
 ## Contributing
 
