@@ -5,13 +5,13 @@ class Crython::PyObject
       if LibCrythonRuntime.range_check(@raw) == 0
         raise TypeError.new(get_type_name, "Range(Int64, Int64)", "Expected Python range")
       end
-      unless (attr("step") == 1).to_b
+      unless (attr("step") == 1).to_bool
         raise ValueError.new("Python range step must be 1")
       end
 
       first = attr("start").to_i64
       stop = attr("stop")
-      if (stop > Int64::MAX).to_b
+      if (stop > Int64::MAX).to_bool
         # Int64::MAX + 1 fits as an inclusive endpoint after subtracting one.
         first..(stop - 1).to_i64
       else

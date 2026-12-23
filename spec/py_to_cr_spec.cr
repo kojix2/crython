@@ -203,6 +203,52 @@ describe Number do
         py_false.to_cr.should be_false
       end
     end
+
+    it "extracts Python booleans using to_bool and its to_b alias" do
+      with_crython do
+        py_true = true.to_py
+        py_false = false.to_py
+        py_true.to_bool.should be_true
+        py_false.to_bool.should be_false
+        py_true.to_b.should be_true
+        py_false.to_b.should be_false
+        expect_raises(Crython::TypeError, "Expected Python bool") { 0.to_py.to_bool }
+        expect_raises(Crython::TypeError, "Expected Python bool") { 0.to_py.to_b }
+      end
+    end
+
+    it "applies Python truth-value rules to conditions and Bool.new" do
+      with_crython do
+        {"None", "False", "0", "''", "[]", "{}"}.each do |source|
+          value = Crython.eval(source)
+          value.truthy?.should be_false
+          Bool.new(value).should be_false
+        end
+        {"True", "1", "[0]"}.each do |source|
+          value = Crython.eval(source)
+          value.truthy?.should be_true
+          Bool.new(value).should be_true
+        end
+
+        (1.to_py == 2).truthy?.should be_false
+      end
+    end
+
+    it "propagates and clears errors raised during Python truth testing" do
+      with_crython do
+        Crython.exec("class FailingTruthTest:\n    def __bool__(self): raise ValueError('truth test failed')")
+        value = Crython.eval("FailingTruthTest()")
+
+        error = expect_raises(Crython::CallError, "truth test failed") { value.truthy? }
+        error.python_error.try(&.type_name).should eq("ValueError")
+        Crython.err_occurred?.should be_false
+
+        error = expect_raises(Crython::CallError, "truth test failed") { Bool.new(value) }
+        error.python_error.try(&.type_name).should eq("ValueError")
+        Crython.err_occurred?.should be_false
+        Crython.eval("42").to_i64.should eq(42)
+      end
+    end
   end
 
   describe Nil do

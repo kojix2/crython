@@ -170,7 +170,12 @@ py_dict.to_cr                        # Hash(PyObject, PyObject)
 ```cr
 py_bool = true.to_py
 py_bool.to_cr                        # Bool: true
+py_bool.to_bool                      # Bool: true
 ```
+
+`to_bool` extracts a Python `bool`. `to_b` is an alias. For Python's truth-value
+rules, use `truthy?` in conditions such as `if py_object.truthy?`. For example,
+`0.to_py.truthy?` and `Crython.eval("[]").truthy?` both return `false`.
 
 ```cr
 py_none = nil.to_py
