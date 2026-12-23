@@ -202,6 +202,11 @@
       
     </li>
   
+  <li class=" " data-id="crython/Slice" data-name="slice(t)">
+      <a href="Slice.html">Slice</a>
+      
+    </li>
+  
   <li class=" " data-id="crython/String" data-name="string">
       <a href="String.html">String</a>
       
@@ -403,6 +408,18 @@ py_complex.to_cr                     <span class="c"># Complex: 1+2i</span></cod
 <span class="t">Array</span>(<span class="t">Int32</span>).new(py_list)            <span class="c"># Array(Int32): [1, 2, 3]</span></code></pre>
 <pre><code class="language-crystal">py_dict <span class="o">=</span> {<span class="s">&quot;a&quot;</span> <span class="o">=&gt;</span> <span class="n">1</span>, <span class="s">&quot;b&quot;</span> <span class="o">=&gt;</span> <span class="n">2</span>}.to_py
 <span class="t">Hash</span>(<span class="t">String</span>, <span class="t">Int32</span>).new(py_dict)     <span class="c"># Hash(String, Int32): {&quot;a&quot; =&gt; 1, &quot;b&quot; =&gt; 2}</span></code></pre>
+<h4><a id="binary-data" class="anchor" href="#binary-data">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Binary data</h4>
+<pre><code class="language-crystal">data <span class="o">=</span> <span class="t">Bytes</span>[<span class="n">0x41</span>, <span class="n">0x00</span>, <span class="n">0xFF</span>]
+py_bytes <span class="o">=</span> data.to_py            <span class="c"># Python b&#39;A\x00\xff&#39;</span>
+py_bytes.to_bytes                <span class="c"># Crystal Bytes</span>
+py_bytes.to_cr                   <span class="c"># Crystal Bytes</span>
+<span class="t">Bytes</span>.new(py_bytes)              <span class="c"># Crystal Bytes</span></code></pre>
+<p>Both directions copy the data by length, preserving all byte values, including
+embedded zeros. Use Python <code>bytes</code> for this conversion.</p>
 <h4><a id="integer-ranges" class="anchor" href="#integer-ranges">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
