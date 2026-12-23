@@ -270,7 +270,7 @@
     Overview
   </h2>
 
-  <p>Module for converting Python collection objects to Crystal types</p>
+  <p>Module for converting Python objects to Crystal types</p>
 
 
 
@@ -297,15 +297,22 @@
   </h2>
   
     
-      <a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L3" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/basic.cr#L3" target="_blank">
         crython/py2cr/basic.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/collections.cr#L3" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/collections.cr#L2" target="_blank">
         crython/py2cr/collections.cr
+      </a>
+    
+    <br/>
+  
+    
+      <a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/number.cr#L1" target="_blank">
+        crython/py2cr/number.cr
       </a>
     
     <br/>
@@ -338,7 +345,7 @@
       <li class="entry-summary">
         <a href="#to_array%28pyobject%3APyObject%2Celement_type%3AT.class%29%3AArray%28T%29forallT-class-method" class="signature"><strong>.to_array</strong>(pyobject : PyObject, element_type : <span class="t">T</span>.<span class="k">class</span>) : Array(T) forall T</a>
         
-          <div class="summary"><p>Convert a Python list to a Crystal Array</p></div>
+          <div class="summary"><p>Convert a Python list or tuple to a Crystal Array.</p></div>
         
       </li>
     
@@ -346,6 +353,21 @@
         <a href="#to_bool%28pyobject%3APyObject%29%3ABool-class-method" class="signature"><strong>.to_bool</strong>(pyobject : PyObject) : Bool</a>
         
           <div class="summary"><p>Convert a Python object to a Crystal Bool</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#to_complex%28pyobject%3APyObject%29%3AComplex-class-method" class="signature"><strong>.to_complex</strong>(pyobject : PyObject) : Complex</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#to_dict_items%28pyobject%3APyObject%29%3AHash%28PyObject%2CPyObject%29-class-method" class="signature"><strong>.to_dict_items</strong>(pyobject : PyObject) : Hash(PyObject, PyObject)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#to_float%28pyobject%3APyObject%2Ctype%3AT.class%2C%2A%2Cstrict%3Dfalse%29%3ATforallT-class-method" class="signature"><strong>.to_float</strong>(pyobject : PyObject, type : <span class="t">T</span>.<span class="k">class</span>, *, strict = <span class="n">false</span>) : T forall T</a>
         
       </li>
     
@@ -359,7 +381,7 @@
       <li class="entry-summary">
         <a href="#to_hash%28pyobject%3APyObject%2Ckey_type%3AK.class%2Cvalue_type%3AV.class%29%3AHash%28K%2CV%29forallK%2CV-class-method" class="signature"><strong>.to_hash</strong>(pyobject : PyObject, key_type : <span class="t">K</span>.<span class="k">class</span>, value_type : <span class="t">V</span>.<span class="k">class</span>) : Hash(K, V) forall K, V</a>
         
-          <div class="summary"><p>Convert a Python dict to a Crystal Hash</p></div>
+          <div class="summary"><p>Convert a Python dict to a Crystal Hash with the requested key and value types.</p></div>
         
       </li>
     
@@ -378,6 +400,16 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#to_list_items%28pyobject%3APyObject%29%3AArray%28PyObject%29-class-method" class="signature"><strong>.to_list_items</strong>(pyobject : PyObject) : Array(PyObject)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#to_signed_integer%28pyobject%3APyObject%2Ctype%3AT.class%2C%2A%2Cstrict%3Dfalse%29%3ATforallT-class-method" class="signature"><strong>.to_signed_integer</strong>(pyobject : PyObject, type : <span class="t">T</span>.<span class="k">class</span>, *, strict = <span class="n">false</span>) : T forall T</a>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#to_string%28pyobject%3APyObject%29%3AString-class-method" class="signature"><strong>.to_string</strong>(pyobject : PyObject) : String</a>
         
           <div class="summary"><p>Convert a Python object to a Crystal String</p></div>
@@ -385,9 +417,24 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#to_tuple%28pyobject%3APyObject%2C%2Aelement_types%29%3ATuple-class-method" class="signature"><strong>.to_tuple</strong>(pyobject : PyObject, *element_types) : Tuple</a>
+        <a href="#to_tuple%28pyobject%3APyObject%2C%2Aelement_types%3A%2AT%29%3ATupleforallT-class-method" class="signature"><strong>.to_tuple</strong>(pyobject : PyObject, *element_types : <span class="o">*</span><span class="t">T</span>) : Tuple forall T</a>
         
-          <div class="summary"><p>Convert a Python tuple to a Crystal Tuple</p></div>
+          <div class="summary"><p>Convert a Python tuple to a Crystal Tuple with the requested element types.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#to_tuple_items%28pyobject%3APyObject%29%3AArray%28PyObject%29-class-method" class="signature"><strong>.to_tuple_items</strong>(pyobject : PyObject) : Array(PyObject)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#to_unsigned_integer%28pyobject%3APyObject%2Ctype%3AT.class%29%3ATforallT-class-method" class="signature"><strong>.to_unsigned_integer</strong>(pyobject : PyObject, type : <span class="t">T</span>.<span class="k">class</span>) : T forall T</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#to_wide_integer%28pyobject%3APyObject%2Ctype%3AT.class%29%3ATforallT-class-method" class="signature"><strong>.to_wide_integer</strong>(pyobject : PyObject, type : <span class="t">T</span>.<span class="k">class</span>) : T forall T</a>
         
       </li>
     
@@ -431,7 +478,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L81" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/basic.cr#L36" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -446,13 +493,13 @@
       
         <div class="doc">
           
-          <p>Convert a Python list to a Crystal Array</p>
+          <p>Convert a Python list or tuple to a Crystal Array.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/collections.cr#L5" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/collections.cr#L4" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -473,7 +520,55 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L70" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/basic.cr#L25" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_complex(pyobject:PyObject):Complex-class-method">
+      <div class="signature">
+        
+        def self.<strong>to_complex</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>) : <a href="../Complex.html">Complex</a>
+
+        <a class="method-permalink" href="#to_complex%28pyobject%3APyObject%29%3AComplex-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/number.cr#L52" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_dict_items(pyobject:PyObject):Hash(PyObject,PyObject)-class-method">
+      <div class="signature">
+        
+        def self.<strong>to_dict_items</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>) : <a href="../Hash.html">Hash</a>(<a href="../Crython/PyObject.html">PyObject</a>, <a href="../Crython/PyObject.html">PyObject</a>)
+
+        <a class="method-permalink" href="#to_dict_items%28pyobject%3APyObject%29%3AHash%28PyObject%2CPyObject%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/collections.cr#L58" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_float(pyobject:PyObject,type:T.class,*,strict=false):TforallT-class-method">
+      <div class="signature">
+        
+        def self.<strong>to_float</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>, type : <span class="t">T</span>.<span class="k">class</span>, *, strict = <span class="n">false</span>) : T forall T
+
+        <a class="method-permalink" href="#to_float%28pyobject%3APyObject%2Ctype%3AT.class%2C%2A%2Cstrict%3Dfalse%29%3ATforallT-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/number.cr#L37" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -494,7 +589,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L41" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/basic.cr#L15" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -509,13 +604,13 @@
       
         <div class="doc">
           
-          <p>Convert a Python dict to a Crystal Hash</p>
+          <p>Convert a Python dict to a Crystal Hash with the requested key and value types.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/collections.cr#L71" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/collections.cr#L36" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -536,7 +631,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L5" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/basic.cr#L5" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -557,7 +652,39 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L23" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/basic.cr#L10" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_list_items(pyobject:PyObject):Array(PyObject)-class-method">
+      <div class="signature">
+        
+        def self.<strong>to_list_items</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>) : <a href="../Array.html">Array</a>(<a href="../Crython/PyObject.html">PyObject</a>)
+
+        <a class="method-permalink" href="#to_list_items%28pyobject%3APyObject%29%3AArray%28PyObject%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/collections.cr#L40" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_signed_integer(pyobject:PyObject,type:T.class,*,strict=false):TforallT-class-method">
+      <div class="signature">
+        
+        def self.<strong>to_signed_integer</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>, type : <span class="t">T</span>.<span class="k">class</span>, *, strict = <span class="n">false</span>) : T forall T
+
+        <a class="method-permalink" href="#to_signed_integer%28pyobject%3APyObject%2Ctype%3AT.class%2C%2A%2Cstrict%3Dfalse%29%3ATforallT-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/number.cr#L2" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -578,28 +705,76 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/basic.cr#L59" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/basic.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="to_tuple(pyobject:PyObject,*element_types):Tuple-class-method">
+    <div class="entry-detail" id="to_tuple(pyobject:PyObject,*element_types:*T):TupleforallT-class-method">
       <div class="signature">
         
-        def self.<strong>to_tuple</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>, *element_types) : <a href="../Tuple.html">Tuple</a>
+        def self.<strong>to_tuple</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>, *element_types : <span class="o">*</span><span class="t">T</span>) : <a href="../Tuple.html">Tuple</a> forall T
 
-        <a class="method-permalink" href="#to_tuple%28pyobject%3APyObject%2C%2Aelement_types%29%3ATuple-class-method">#</a>
+        <a class="method-permalink" href="#to_tuple%28pyobject%3APyObject%2C%2Aelement_types%3A%2AT%29%3ATupleforallT-class-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Convert a Python tuple to a Crystal Tuple</p>
+          <p>Convert a Python tuple to a Crystal Tuple with the requested element types.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/e07ef444db0e336a9aeb798d7d62692d05cf2104/src/crython/py2cr/collections.cr#L35" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/collections.cr#L18" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_tuple_items(pyobject:PyObject):Array(PyObject)-class-method">
+      <div class="signature">
+        
+        def self.<strong>to_tuple_items</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>) : <a href="../Array.html">Array</a>(<a href="../Crython/PyObject.html">PyObject</a>)
+
+        <a class="method-permalink" href="#to_tuple_items%28pyobject%3APyObject%29%3AArray%28PyObject%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/collections.cr#L49" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_unsigned_integer(pyobject:PyObject,type:T.class):TforallT-class-method">
+      <div class="signature">
+        
+        def self.<strong>to_unsigned_integer</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>, type : <span class="t">T</span>.<span class="k">class</span>) : T forall T
+
+        <a class="method-permalink" href="#to_unsigned_integer%28pyobject%3APyObject%2Ctype%3AT.class%29%3ATforallT-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/number.cr#L13" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="to_wide_integer(pyobject:PyObject,type:T.class):TforallT-class-method">
+      <div class="signature">
+        
+        def self.<strong>to_wide_integer</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>, type : <span class="t">T</span>.<span class="k">class</span>) : T forall T
+
+        <a class="method-permalink" href="#to_wide_integer%28pyobject%3APyObject%2Ctype%3AT.class%29%3ATforallT-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/kojix2/crython/blob/ccde600bb46d9bb3c501ecbac1d1166473608e92/src/crython/py2cr/number.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>
