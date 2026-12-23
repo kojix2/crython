@@ -8,8 +8,14 @@ when "before"
     exit 0
   end
 when "normal"
-  Crython.init
-  exit(Crython.import("math").to_unsafe.null? ? 1 : 0)
+  threads = Array(Thread).new(4) do
+    Thread.new do
+      Crython.init
+      raise "Python did not initialize" if Crython.import("math").to_unsafe.null?
+    end
+  end
+  threads.each(&.join)
+  exit(Crython.initialized? ? 0 : 1)
 when "venv"
   executable = ENV["CRYTHON_TEST_VENV"]? || exit(1)
   Crython.init(python_executable: executable)

@@ -105,13 +105,13 @@ class Crython::PyObject
     Crython.with_gil do
       type_obj = LibPython.object_type(@raw)
       if type_obj.null?
-        return "unknown"
+        next "unknown"
       end
 
       type_str = LibPython.object_str(type_obj)
       if type_str.null?
         LibPython.decref(type_obj)
-        return "unknown"
+        next "unknown"
       end
 
       type_name = String.new(LibPython.unicode_as_utf8(type_str))
@@ -144,7 +144,7 @@ class Crython::PyObject
 
   # Convert to Crystal String
   def to_s(io : IO) : Nil
-    Crython.with_gil do
+    string = Crython.with_gil do
       s = LibPython.object_str(@raw)
       if s.null?
         python_error = Crython.capture_python_error
@@ -159,11 +159,12 @@ class Crython::PyObject
           python_error = Crython.capture_python_error
           raise CrythonError.new("Error converting Python object to string#{python_error ? " - #{python_error}" : ""}", python_error)
         end
-        io.print String.new(ptr, bytesize.to_i)
+        String.new(ptr, bytesize.to_i)
       ensure
         LibPython.decref(s)
       end
     end
+    io.print string
   end
 
   # Convert to Crystal Bool

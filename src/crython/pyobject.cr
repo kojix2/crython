@@ -282,31 +282,47 @@ module Crython
     {% end %}
 
     def to_s(io) : Nil
-      Crython.with_gil do
+      string = Crython.with_gil do
         s = LibPython.object_str(@raw)
+        if s.null?
+          error = Crython.capture_python_error
+          raise ValueError.new("Failed to convert Python object to string#{error ? " - #{error}" : ""}")
+        end
         begin
           bytesize = uninitialized LibC::SSizeT
           ptr = LibPython.unicode_as_utf8_and_size(s, pointerof(bytesize))
-          raise ValueError.new("Failed to convert Python string to UTF-8") if ptr.null?
-          io.print String.new(ptr, bytesize.to_i)
+          if ptr.null?
+            error = Crython.capture_python_error
+            raise ValueError.new("Failed to convert Python string to UTF-8#{error ? " - #{error}" : ""}")
+          end
+          String.new(ptr, bytesize.to_i)
         ensure
           LibPython.decref(s)
         end
       end
+      io.print string
     end
 
     def inspect(io) : Nil
-      Crython.with_gil do
+      string = Crython.with_gil do
         s = LibPython.object_repr(@raw)
+        if s.null?
+          error = Crython.capture_python_error
+          raise ValueError.new("Failed to get Python object representation#{error ? " - #{error}" : ""}")
+        end
         begin
           bytesize = uninitialized LibC::SSizeT
           ptr = LibPython.unicode_as_utf8_and_size(s, pointerof(bytesize))
-          raise ValueError.new("Failed to convert Python string to UTF-8") if ptr.null?
-          io.print String.new(ptr, bytesize.to_i)
+          if ptr.null?
+            error = Crython.capture_python_error
+            raise ValueError.new("Failed to convert Python string to UTF-8#{error ? " - #{error}" : ""}")
+          end
+          String.new(ptr, bytesize.to_i)
         ensure
           LibPython.decref(s)
         end
       end
+      io.print string
     end
 
     def to_py : PyObject

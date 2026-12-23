@@ -92,10 +92,10 @@ module Crython
   # Capture and clear the current Python exception while the GIL is held.
   def self.capture_python_error : PythonErrorInfo?
     with_gil do
-      return if LibPython.err_occurred.null?
+      next if LibPython.err_occurred.null?
 
       raised = LibPython.err_get_raised_exception
-      return if raised.null?
+      next if raised.null?
       type_object = Pointer(Void).null.as(LibPython::PyObject)
       begin
         type_object = LibPython.object_get_attr_string(raised, "__class__".to_unsafe)

@@ -61,6 +61,11 @@ jobs:
           Crython.init
           abort "unexpected runtime Python" unless Crython.import("sys").attr("executable").to_s == expected_executable
           abort "unexpected result" unless Crython.eval("6 * 7").to_i64 == 42
+          values = Crython.eval("[40, 2]")
+          Thread.new do
+            raise "unexpected result on another OS thread" unless values[0].to_i64 + values[1].to_i64 == 42
+            raise "evaluation failed on another OS thread" unless Crython.eval("6 * 7").to_i64 == 42
+          end.join
           if ARGV[2]? == "venv"
             abort "venv module unavailable" unless Crython.import("crython_venv_probe").attr("value").to_i64 == 42
           end

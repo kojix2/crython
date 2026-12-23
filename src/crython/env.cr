@@ -10,20 +10,25 @@ module Crython
   class InitializationError < CrythonError
   end
 
-  @@initialized = false
-  @@owner_thread : Thread? = nil
-  @@python_executable : String? = nil
+  @@python_thread : PythonThread? = nil
+  @@python_thread_mutex = Thread::Mutex.new
+  @@python_executable = Atomic(String?).new(nil)
 
-  # Crython currently supports only the OS thread that initialized CPython.
-  def self.with_gil(&)
-    ensure_initialized!
-    state = LibPython.gil_state_ensure
-    begin
-      LibCrythonRuntime.release_node_drain
-      yield
-    ensure
-      LibCrythonRuntime.release_node_drain
-      LibPython.gil_state_release(state)
+  # Runs the block on Crython's Python thread with the GIL held.
+  def self.with_gil(&block : -> T) : T forall T
+    unless initialized?
+      raise InitializationError.new("Crython.init must be called before using Python")
+    end
+
+    python_thread.call do
+      state = LibPython.gil_state_ensure
+      begin
+        LibCrythonRuntime.release_node_drain
+        block.call
+      ensure
+        LibCrythonRuntime.release_node_drain
+        LibPython.gil_state_release(state)
+      end
     end
   end
 
@@ -40,45 +45,45 @@ module Crython
   # initialized by another library is deliberately unsupported.
   def self.init(python_executable : String? = nil) : Nil
     executable = python_executable || build_python[:executable]
-    if @@initialized
-      return if @@python_executable == executable
-      raise InitializationError.new("Crython is already initialized with a different python_executable")
-    end
+    python_thread.call do
+      if current_executable = @@python_executable.get
+        next if current_executable == executable
+        raise InitializationError.new("Crython is already initialized with a different python_executable")
+      end
 
-    if LibPython.is_initialized != 0
-      raise InitializationError.new("Python was initialized outside Crython; attaching to it is unsupported")
-    end
+      if LibPython.is_initialized != 0
+        raise InitializationError.new("Python was initialized outside Crython; attaching to it is unsupported")
+      end
 
-    error_message = Pointer(LibC::Char).null
-    if LibCrythonRuntime.initialize(executable.to_unsafe, pointerof(error_message)) != 0
-      message = error_message.null? ? "unknown PyConfig initialization failure" : String.new(error_message)
-      LibCrythonRuntime.free_string(error_message) unless error_message.null?
-      raise InitializationError.new("Python initialization failed: #{message}")
-    end
+      error_message = Pointer(LibC::Char).null
+      if LibCrythonRuntime.initialize(executable.to_unsafe, pointerof(error_message)) != 0
+        message = error_message.null? ? "unknown PyConfig initialization failure" : String.new(error_message)
+        LibCrythonRuntime.free_string(error_message) unless error_message.null?
+        raise InitializationError.new("Python initialization failed: #{message}")
+      end
 
-    @@owner_thread = Thread.current
-    @@python_executable = executable
-    @@initialized = true
-    LibPython.eval_save_thread
-    debug_log("init:python runtime initialized executable=#{executable} libpython=#{build_python[:library]}")
+      LibPython.eval_save_thread
+      @@python_executable.set(executable)
+      debug_log("init:python runtime initialized executable=#{executable} libpython=#{build_python[:library]}")
+    end
   end
 
   # Whether the Crython-managed CPython runtime is available.
   def self.initialized? : Bool
-    @@initialized
+    !@@python_executable.get.nil?
   end
 
-  # Python environment information (cached)
+  # Information about the linked CPython library.
   def self.python_version : String
-    String.new(LibPython.get_version)
+    python_thread.call { String.new(LibPython.get_version) }
   end
 
   def self.python_build_info : String
-    String.new(LibPython.get_build_info)
+    python_thread.call { String.new(LibPython.get_build_info) }
   end
 
   def self.python_compiler : String
-    String.new(LibPython.get_compiler)
+    python_thread.call { String.new(LibPython.get_compiler) }
   end
 
   def self.eval_preview(code : String) : String
@@ -114,18 +119,18 @@ module Crython
       debug_log("exec:start bytes=#{code.bytesize} preview=#{eval_preview(code)}")
       result = execute_code(code, PY_FILE_INPUT, "<crython-exec>", "executing Python code")
       LibPython.decref(result)
+      debug_log("exec:done")
     end
-    debug_log("exec:done")
   end
 
   # Evaluate a Python expression in the shared __main__ namespace.
   def self.eval(code : String) : PyObject
-    result = with_gil do
+    with_gil do
       debug_log("eval:start bytes=#{code.bytesize} preview=#{eval_preview(code)}")
-      execute_code(code, PY_EVAL_INPUT, "<crython-eval>", "evaluating Python expression", " (Use Crython.exec for statements)")
+      result = PyObject.from_owned(execute_code(code, PY_EVAL_INPUT, "<crython-eval>", "evaluating Python expression", " (Use Crython.exec for statements)"))
+      debug_log("eval:done")
+      result
     end
-    debug_log("eval:done")
-    PyObject.from_owned(result)
   end
 
   private def self.execute_code(code : String, input_mode : Int32, filename : String, operation : String, syntax_hint : String? = nil) : LibPython::PyObject
@@ -168,12 +173,7 @@ module Crython
     end
   end
 
-  private def self.ensure_initialized! : Nil
-    unless @@initialized
-      raise InitializationError.new("Crython.init must be called before using Python")
-    end
-    if @@owner_thread != Thread.current
-      raise InitializationError.new("Crython may only be used from the thread that called Crython.init")
-    end
+  private def self.python_thread : PythonThread
+    @@python_thread_mutex.synchronize { @@python_thread ||= PythonThread.new }
   end
 end

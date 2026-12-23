@@ -6,7 +6,7 @@ require "./crython/py2cr/*"
 
 module Crython
   def self.import(name : String) : PyObject
-    mod = Crython.with_gil do
+    Crython.with_gil do
       debug_log("import:start name=#{name} active=#{initialized?}")
       mod_ptr = LibPython.import(name)
       e = LibPython.err_occurred
@@ -16,14 +16,14 @@ module Crython
         debug_log("import:error name=#{name} error=#{error_info}")
         raise ImportError.new(name, error_info, python_error)
       end
-      PyObject.from_owned(mod_ptr)
+      mod = PyObject.from_owned(mod_ptr)
+      debug_log("import:ok name=#{name}")
+      mod
     end
-    debug_log("import:ok name=#{name}")
-    mod
   end
 
   def self.import?(name : String) : PyObject?
-    mod = Crython.with_gil do
+    Crython.with_gil do
       debug_log("import?:start name=#{name} active=#{initialized?}")
       mod_ptr = LibPython.import(name)
       e = LibPython.err_occurred
@@ -36,11 +36,11 @@ module Crython
           raise ImportError.new(name, python_error.try(&.to_s), python_error)
         end
       else
-        PyObject.from_owned(mod_ptr)
+        mod = PyObject.from_owned(mod_ptr)
+        debug_log("import?:ok name=#{name}")
+        mod
       end
     end
-    debug_log("import?:ok name=#{name}") unless mod.nil?
-    mod
   end
 
   def self.slice_full : PyObject

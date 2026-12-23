@@ -180,14 +180,29 @@ describe Crython do
     Crython.init
     Crython.eval("40 + 2").to_i64.should eq(42)
   end
-  it "rejects Python work from a non-owner OS thread" do
+  it "runs concurrent callers from other OS threads on the Python thread" do
     with_crython do
-      thread = Thread.new do
-        expect_raises(Crython::InitializationError) do
-          Crython.eval("40 + 2")
+      caller = Thread.current
+      owner = Crython.with_gil { Thread.current }
+      owner.should_not be(caller)
+      values = Crython.eval("[40, 2]")
+      Crython.exec("__crython_thread_counter = 0")
+      threads = Array(Thread).new(4) do
+        Thread.new do
+          Crython.init
+          values[0].to_i64.should eq(40)
+          Crython.with_gil do
+            Thread.current.should be(owner)
+            Crython.exec("__crython_thread_counter += 1")
+            Crython.eval("40 + 2").to_i64.should eq(42)
+          end
+          error = expect_raises(Crython::CrythonError) { Crython.eval("1 / 0") }
+          error.python_error.try(&.type_name).should eq("ZeroDivisionError")
         end
       end
-      thread.join
+      threads.each(&.join)
+      Crython.eval("__crython_thread_counter").to_i64.should eq(4)
+      Crython.err_occurred?.should be_false
     end
   end
 
