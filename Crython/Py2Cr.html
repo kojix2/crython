@@ -307,28 +307,28 @@
   </h2>
   
     
-      <a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/big/big.cr#L4" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/big/big.cr#L4" target="_blank">
         crython/big/big.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/basic.cr#L3" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/basic.cr#L3" target="_blank">
         crython/py2cr/basic.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/collections.cr#L2" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/collections.cr#L2" target="_blank">
         crython/py2cr/collections.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/number.cr#L1" target="_blank">
+      <a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/number.cr#L1" target="_blank">
         crython/py2cr/number.cr
       </a>
     
@@ -372,9 +372,9 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#to_bool%28pyobject%3APyObject%29%3ABool-class-method" class="signature"><strong>.to_bool</strong>(pyobject : PyObject) : Bool</a>
+        <a href="#to_bool%28pyobject%3APyObject%2C%2A%2Cstrict%3Dtrue%29%3ABool-class-method" class="signature"><strong>.to_bool</strong>(pyobject : PyObject, *, strict = <span class="n">true</span>) : Bool</a>
         
-          <div class="summary"><p>Convert a Python object to a Crystal Bool</p></div>
+          <div class="summary"><p>Convert a Python bool to a Crystal Bool, or apply Python's truth-value rules.</p></div>
         
       </li>
     
@@ -500,7 +500,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/basic.cr#L36" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/basic.cr#L41" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -521,7 +521,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/collections.cr#L4" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/collections.cr#L4" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -537,28 +537,28 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/big/big.cr#L5" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/big/big.cr#L5" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="to_bool(pyobject:PyObject):Bool-class-method">
+    <div class="entry-detail" id="to_bool(pyobject:PyObject,*,strict=true):Bool-class-method">
       <div class="signature">
         
-        def self.<strong>to_bool</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>) : <a href="../Bool.html">Bool</a>
+        def self.<strong>to_bool</strong>(pyobject : <a href="../Crython/PyObject.html">PyObject</a>, *, strict = <span class="n">true</span>) : <a href="../Bool.html">Bool</a>
 
-        <a class="method-permalink" href="#to_bool%28pyobject%3APyObject%29%3ABool-class-method">#</a>
+        <a class="method-permalink" href="#to_bool%28pyobject%3APyObject%2C%2A%2Cstrict%3Dtrue%29%3ABool-class-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Convert a Python object to a Crystal Bool</p>
+          <p>Convert a Python bool to a Crystal Bool, or apply Python's truth-value rules.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/basic.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/basic.cr#L25" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -574,7 +574,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/number.cr#L45" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/number.cr#L45" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -590,7 +590,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/collections.cr#L58" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/collections.cr#L58" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -606,7 +606,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/number.cr#L30" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/number.cr#L30" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -627,7 +627,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/basic.cr#L15" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/basic.cr#L15" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -648,7 +648,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/collections.cr#L36" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/collections.cr#L36" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -669,7 +669,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/basic.cr#L5" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/basic.cr#L5" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -690,7 +690,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/basic.cr#L10" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/basic.cr#L10" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -706,7 +706,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/collections.cr#L40" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/collections.cr#L40" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -722,7 +722,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/number.cr#L2" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/number.cr#L2" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -743,7 +743,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/basic.cr#L20" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/basic.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -764,7 +764,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/collections.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/collections.cr#L18" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -780,7 +780,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/collections.cr#L49" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/collections.cr#L49" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -796,7 +796,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/number.cr#L13" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/number.cr#L13" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -812,7 +812,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/kojix2/crython/blob/20d3821c023d2d11b7150fb5a1b939169fe0057e/src/crython/py2cr/number.cr#L20" target="_blank">View source</a>]
+          [<a href="https://github.com/kojix2/crython/blob/3e6955ca7e90d119d5b2d25ab4ce813c84764515/src/crython/py2cr/number.cr#L20" target="_blank">View source</a>]
         
       </div>
     </div>

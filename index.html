@@ -403,7 +403,11 @@ py_list.to_cr                        <span class="c"># Array(PyObject)</span></c
 <pre><code class="language-crystal">py_dict <span class="o">=</span> {<span class="s">&quot;a&quot;</span> <span class="o">=&gt;</span> <span class="n">1</span>, <span class="s">&quot;b&quot;</span> <span class="o">=&gt;</span> <span class="n">2</span>}.to_py
 py_dict.to_cr                        <span class="c"># Hash(PyObject, PyObject)</span></code></pre>
 <pre><code class="language-crystal">py_bool <span class="o">=</span> <span class="n">true</span>.to_py
-py_bool.to_cr                        <span class="c"># Bool: true</span></code></pre>
+py_bool.to_cr                        <span class="c"># Bool: true</span>
+py_bool.to_bool                      <span class="c"># Bool: true</span></code></pre>
+<p><code>to_bool</code> extracts a Python <code>bool</code>. <code>to_b</code> is an alias. For Python's truth-value
+rules, use <code>truthy?</code> in conditions such as <code>if py_object.truthy?</code>. For example,
+<code>0.to_py.truthy?</code> and <code>Crython.eval(&quot;[]&quot;).truthy?</code> both return <code>false</code>.</p>
 <pre><code class="language-crystal">py_none <span class="o">=</span> <span class="n">nil</span>.to_py
 py_none.to_cr                        <span class="c"># Nil: nil</span></code></pre>
 <pre><code class="language-crystal">py_complex <span class="o">=</span> <span class="t">Complex</span>.new(<span class="n">1</span>, <span class="n">2</span>).to_py
