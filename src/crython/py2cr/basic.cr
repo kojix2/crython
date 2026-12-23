@@ -21,14 +21,19 @@ module Crython
       String.new(pyobject)
     end
 
-    # Convert a Python object to a Crystal Bool
-    def self.to_bool(pyobject : PyObject) : Bool
+    # Convert a Python bool to a Crystal Bool, or apply Python's truth-value rules.
+    def self.to_bool(pyobject : PyObject, *, strict = true) : Bool
       Crython.with_gil do
-        unless LibCrythonRuntime.bool_check(pyobject.raw) != 0
+        if strict && LibCrythonRuntime.bool_check(pyobject.raw) == 0
           raise TypeError.new(pyobject.get_type_name, "Bool", "Expected Python bool")
         end
 
-        LibPython.object_is_true(pyobject.raw) != 0
+        result = LibPython.object_is_true(pyobject.raw)
+        if result < 0
+          python_error = Crython.capture_python_error
+          raise CallError.new("bool", python_error.try(&.to_s), python_error)
+        end
+        result == 1
       end
     end
 
@@ -80,16 +85,26 @@ class Crython::PyObject
     Crython::Py2Cr.to_float64(self)
   end
 
-  # Convert to Crystal Bool
-  def to_b : Bool
+  # Convert a Python bool to a Crystal Bool.
+  def to_bool : Bool
     Crython::Py2Cr.to_bool(self)
+  end
+
+  # Alias of `#to_bool`.
+  def to_b : Bool
+    to_bool
+  end
+
+  # Test this object using Python's truth-value rules.
+  def truthy? : Bool
+    Crython::Py2Cr.to_bool(self, strict: false)
   end
 
   # Convert to an appropriate Crystal type, accepting Python subclasses.
   def to_cr
     Crython.with_gil do
       if LibCrythonRuntime.bool_check(@raw) != 0
-        to_b
+        to_bool
       elsif LibCrythonRuntime.long_check(@raw) != 0
         to_i64
       elsif LibCrythonRuntime.float_check(@raw) != 0

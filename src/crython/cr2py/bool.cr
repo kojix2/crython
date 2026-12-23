@@ -7,8 +7,6 @@ struct Bool
   end
 
   def self.new(pyobject : Crython::PyObject) : Bool
-    Crython.with_gil do
-      Crython::LibPython.object_is_true(pyobject) == 1
-    end
+    pyobject.truthy?
   end
 end
